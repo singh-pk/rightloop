@@ -1,0 +1,48 @@
+# Engineering rules
+
+These rules apply to every change, by people and by agents.
+Tools enforce what they can, and the files listed under Enforcement hold every limit. Review covers the rest.
+
+## Working
+
+- One module per task. Finish it, with tests, before starting the next.
+- Design before code: write the module's public interface and its tests first, then make them pass.
+- Run `mise run ci` before calling a task done. Never skip the git hooks.
+
+## Code
+
+- Write the simplest version that works. Add nothing for a future that has not arrived.
+- Names say exactly what a module, type or function does. A name that needs a comment is the wrong name.
+- One responsibility per module and per function. Dependencies point one way.
+- No duplication. Extract shared logic once and reuse it.
+- Separate logical steps inside a function with a blank line.
+- Comments explain why, never what. Most code needs none.
+- Handle every error. Library code never panics.
+
+## Docs
+
+- Each fact lives in exactly one place. Link to it instead of repeating it.
+- Each doc covers only its own subject.
+- Short, plain and in the present tense.
+
+## Pure content
+
+Code, comments and docs describe what the system is and why it works that way.
+They never mention how it was written, who asked for it, what it replaced or what is still to do.
+That context belongs in commit messages and issues.
+
+## Enforcement
+
+| Rule | Enforced by |
+| --- | --- |
+| Formatting | `rustfmt.toml`, `.taplo.toml`, `.rumdl.toml`, `.editorconfig` with `editorconfig-checker` |
+| Lints, panics, function size, complexity, nesting | `Cargo.toml` lints, `clippy.toml` |
+| File size, comment share and style, history and unfinished-work phrases, links, decision format | `xtask` |
+| Duplicated code | `.jscpd.json` |
+| Coverage floor | `mise.toml` test task |
+| Dependency licenses, advisories, sources | `deny.toml` |
+| Unused dependencies | `cargo shear` |
+| Spelling | `typos` |
+| Secrets | `gitleaks` |
+| Every rule above, on every pull request | `.github/workflows/ci.yml` |
+| Duplicated facts in prose, names, blank lines, one-way dependencies | Review |

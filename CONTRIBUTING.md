@@ -1,0 +1,16 @@
+# Contributing
+
+## Before you start
+
+- Everyone in the project follows the [code of conduct](CODE_OF_CONDUCT.md).
+- Open an issue for anything larger than a small fix, so the design can be agreed first.
+
+## Making a change
+
+1. Run `mise run setup` once.
+2. Follow the rules in [AGENTS.md](AGENTS.md).
+3. Run `mise run ci` before opening a pull request. The same check runs on the pull request.
+
+## License
+
+By contributing, you agree that your contribution is licensed under [MIT](LICENSE-MIT) or [Apache 2.0](LICENSE-APACHE).

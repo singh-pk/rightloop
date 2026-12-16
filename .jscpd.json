@@ -1,0 +1,8 @@
+{
+  "format": ["rust", "markdown", "toml"],
+  "ignore": ["**/target/**", "mise.lock", "Cargo.lock"],
+  "minTokens": 40,
+  "threshold": 0,
+  "exitCode": 1,
+  "reporters": ["console"]
+}

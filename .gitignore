@@ -1,0 +1,6 @@
+/target
+.DS_Store
+/.claude/*
+!/.claude/settings.json
+/research
+/.rumdl_cache

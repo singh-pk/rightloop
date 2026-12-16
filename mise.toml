@@ -1,0 +1,60 @@
+min_version = "2026.7.12"
+
+[tools]
+rust = { version = "1.100.1", profile = "minimal", components = "rustfmt,clippy,llvm-tools" }
+cargo-nextest = "0.9.152"
+cargo-deny = "0.22.3"
+"aqua:taiki-e/cargo-llvm-cov" = "0.9.4"
+"cargo:cargo-shear" = "1.14.1"
+typos = "1.53.0"
+taplo = "0.10.0"
+rumdl = "0.4.2"
+gitleaks = "8.30.1"
+jscpd = "5.4.3"
+editorconfig-checker = "4.0.2"
+
+[settings]
+lockfile = true
+
+[tasks.setup]
+description = "Install tools and turn on the git hooks"
+run = ["mise install", "git config core.hooksPath .githooks"]
+
+[tasks.fmt]
+description = "Format every file"
+run = ["cargo fmt --all", "taplo fmt", "rumdl fmt ."]
+
+[tasks.format-check]
+description = "Check formatting, run before every commit"
+run = ["cargo fmt --all --check", "taplo fmt --check", "rumdl check ."]
+
+[tasks.lint]
+description = "Check spelling, repo rules and staged secrets"
+depends = ["format-check"]
+run = [
+  "typos",
+  "editorconfig-checker",
+  "cargo xtask",
+  "gitleaks git --pre-commit --staged --redact --no-banner",
+]
+
+[tasks.test]
+description = "Run tests with the coverage floor"
+run = "cargo llvm-cov nextest --workspace --locked --fail-under-lines 90"
+
+[tasks.audit]
+description = "Check dependencies, duplication and secrets"
+run = [
+  "cargo clippy --workspace --all-targets --locked -- -D warnings",
+  "cargo deny check",
+  "cargo shear",
+  "jscpd --similarity 0.8 .",
+  "gitleaks git --redact --no-banner",
+]
+
+[tasks.ci]
+description = "Every check, run on every pull request"
+depends = ["lint", "test", "audit"]
+
+[env]
+RUST_LOG = "warn"
