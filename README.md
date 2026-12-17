@@ -1,6 +1,6 @@
 # Rightloop
 
-An open-source core for AI apps that act on outside data.
+An open-source library for AI apps that act on outside data.
 
 Status: design. There is no release, and the only code is the repo tooling in `xtask`. The [docs](docs/README.md) describe the system as designed.
 

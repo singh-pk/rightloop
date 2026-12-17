@@ -13,7 +13,7 @@ Every other doc uses these terms as defined here.
 | Step | What the app wants next, returned as a value. The kinds are listed under [Steps](#steps). |
 | `next` | The app's pure function from state and event to step. |
 | Executor | The part of the core that carries out each step and writes its result back as an event. |
-| Hook | App code the core runs through its client: `next`, a tool, check, verifier, source or answerer. |
+| Hook | App code the core runs through its client: `next`, a tool, check, verifier, source, answerer or custom step. |
 | Activation | A unit of work the core hands a client: an event for `next`, or another hook to run. |
 | Job | Timed work that runs on a schedule, outside `next`. |
 
@@ -24,6 +24,7 @@ Every other doc uses these terms as defined here.
 | `reply` | Sends a message to the person. |
 | `ask` | Asks the person for the slots that are missing. |
 | `infer` | Asks an answerer a question and waits for the checked answer. |
+| `agent` | Lets a model pick among listed tools for a set number of turns and a budget, then returns to `next`. |
 | `call` | Runs a tool that reads and changes nothing outside the app. |
 | `effect` | Runs an effect through its gate and the ledger. |
 | `rank` | Runs a named pipeline over records. |
@@ -32,12 +33,14 @@ Every other doc uses these terms as defined here.
 | `handoff` | Gives the conversation to a person until they hand it back. |
 | `done` | Ends the work for this event. |
 
+Apps add their own step kinds, carried out by their own hooks.
+
 ## People and preferences
 
 | Term | Meaning |
 | --- | --- |
 | Slot | A typed field about the subject, with its source, confidence, provenance, staleness and policy. A hard slot is a constraint that filters, and a soft slot is a preference that scores. |
-| Standard slot | A slot every subject has and the core uses: language, timezone, locale and currency. |
+| Standard slot | A slot every subject has, which the core uses by default: language, timezone, locale and currency. |
 | Stated slot | A value the person gave. |
 | Inferred slot | A value a model read from what the person shared, such as a resume, before the person confirms it. |
 | Learned slot | A value drawn from the person's signals over time. |
@@ -67,7 +70,7 @@ Every other doc uses these terms as defined here.
 | Record | A typed item extracted from a source. |
 | Untrusted | Content from outside the app. It is guarded on entry and carries taint. |
 | Taint | The mark untrusted content leaves on every value derived from it. |
-| Pipeline | A named chain of stages over records: extract, dedupe, filter, score, pool, rerank, decide. Score combines features, soft scores from 0 to 1 with explanations, by weights. Decide maps score ranges, called bands, to an outcome: auto, approve, log or drop. |
+| Pipeline | A named chain of stages over records, arranged by the app from built-in stages and its own. The built-in stages are extract, dedupe, filter, score, pool, rerank and decide. Score combines features, soft scores from 0 to 1 with explanations, by weights. Decide maps score ranges, called bands, to outcomes the app names, such as auto, approve, log or drop. |
 | Filter | A hard rule that drops a record and records why. |
 | Pool | The top records per group, so one group never buries another. |
 | Decision trace | Every stage's verdict on one record, with the config version that made it. |
@@ -79,7 +82,7 @@ Every other doc uses these terms as defined here.
 | Effect | A change outside the app: a send, post, booking, payment or submission. |
 | Check | A rule that judges an effect or inbound data and returns a verdict. |
 | Gate | An ordered chain of checks. The first verdict other than pass wins. |
-| Pacing | A built-in check that holds effects to rate limits and allowed windows in the subject's timezone. |
+| Pacing | A built-in check, which an app adds to a gate, that holds effects to rate limits and allowed windows in the subject's timezone. |
 | Verdict | `pass`, `fix`, `clarify`, `defer`, `queue` or `stop`. |
 | Ledger | The record of every effect and its state, written before each attempt. |
 | Verifier | A read-back that settles an effect whose outcome is unknown. |

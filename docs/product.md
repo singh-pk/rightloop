@@ -1,6 +1,6 @@
 # Product
 
-Rightloop is an open-source core for AI apps that act on outside data. Code decides what happens, models answer narrow typed questions, every action is checked before it runs, and the app gets better from its users' corrections.
+Rightloop is an open-source library for AI apps that act on outside data. The app's flow is code, models work inside bounded steps, every action is checked before it runs, and the app gets better from its users' corrections.
 
 ## Who it is for
 
@@ -16,8 +16,8 @@ Few of these apps learn from the corrections people make, so the same mistakes r
 
 ## What it does
 
-1. **Runs the app's flow as code.** The app returns the next step from its state, and Rightloop carries it out ([0001](decisions/0001-let-code-decide-and-models-answer-typed-questions.md)).
-2. **Asks models narrow questions.** Every model call has a schema, and code checks each answer before it counts.
+1. **Runs the app's flow as code.** The app returns the next step from its state, in whatever style it likes, and Rightloop carries it out ([0001](decisions/0001-keep-the-flow-in-code-and-models-inside-bounded-steps.md)).
+2. **Keeps models inside bounds.** A model answers a typed question, or picks among listed tools for a set number of turns, and code checks what it returns.
 3. **Checks every action.** Effects pass an ordered chain of checks and a ledger before they run ([0003](decisions/0003-check-every-effect-before-it-runs-and-verify-it-after.md)).
 4. **Keeps people in charge.** One [inbox](concepts.md#people-and-preferences) holds approvals, questions only a person can answer, and handoffs.
 5. **Learns from corrections.** Approvals, edits and labels tune thresholds, weights and prompts, behind an eval gate ([0006](decisions/0006-promote-learned-changes-only-through-an-eval-gate.md)).
@@ -34,12 +34,10 @@ These shapes guide the design. Each ships as an example in `examples/` with a fa
 | Events chat | Chat: learn what the person wants, rank events, book and pay after confirmation |
 | Support chat | Chat: follow a procedure per intent, act on orders within policy, hand off to an agent |
 
-## What it never does
+## What it guarantees
 
-- Let a model choose the next step.
-- Run an effect that has not passed its checks ([invariants](architecture.md#invariants)).
-- Retry an effect whose outcome is unknown without checking first ([invariants](architecture.md#invariants)).
-- Let an inferred or learned preference override one the person stated ([0005](decisions/0005-keep-what-people-state-above-what-is-inferred-or-learned.md)).
+Effects run only after their checks, approvals cover exact content, unknown outcomes are verified, and outside content stays tainted. The full list is in [0009](decisions/0009-guarantee-the-invariants-and-leave-every-other-choice-to-the-app.md).
+Every other behavior is a default the app can change, replace or turn off.
 
 ## Not in scope
 

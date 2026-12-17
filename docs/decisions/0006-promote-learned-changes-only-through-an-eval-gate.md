@@ -9,6 +9,7 @@ Corrections from people are the best data an app has, and changes learned from t
 - Learners turn [labels](../concepts.md#learning) into proposals: new thresholds, weights, rules, prompts or routes ([0004](0004-make-answerers-pluggable-and-route-questions-in-config.md)).
 - A proposal is promoted only after a replay of labeled decisions shows it does not do worse.
 - Promotion is set per app to off, suggest or auto, and every promoted change is a new config version.
+- A change a person makes by hand is a new config version too, and skips the eval gate unless the app requires it.
 
 ## Consequences
 

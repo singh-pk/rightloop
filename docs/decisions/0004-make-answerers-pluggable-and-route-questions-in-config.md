@@ -12,7 +12,7 @@ Its multi round-trip requests carry only sampling and elicitation, so they give 
 - An [answerer](../concepts.md#questions-and-answers) trait answers questions. Built-ins are provider, host, person, judge and cache. Every answer is validated the same way, whoever gave it.
 - The host answerer returns the question as a tool result with its schema, and the host's next tool call carries the answer.
 - Code names the question, and a route in config lists the answerers to try in order. When one fails, times out or would exceed its budget, the next one answers.
-- Routes and budgets are set per app, per tenant and per subject, and the narrowest scope wins.
+- Config is data the app supplies, from files or from code. Routes and budgets are set per app, per tenant and per subject, and the narrowest scope wins.
 - Providers declare their capabilities: structured output, context size and cost. A route that gives a question an answerer without a capability it needs fails when config loads.
 - Budgets cap the cost and time of each question, and the meter counts calls and spend per subject and per app.
 

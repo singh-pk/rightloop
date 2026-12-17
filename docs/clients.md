@@ -22,6 +22,7 @@ The app registers these in its own language, and each reaches the client as an a
 | Verifier | A read-back of the app's outside system that settles an unknown outcome. |
 | Source | Records from the app's own catalogs and feeds. |
 | Answerer | A custom answerer, such as a company's internal model. |
+| Step | A custom step kind and how to carry it out. |
 
 ## Versions
 

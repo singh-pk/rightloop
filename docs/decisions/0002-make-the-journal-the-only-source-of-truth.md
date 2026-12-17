@@ -10,8 +10,8 @@ Apps hold personal data, and people can ask for it to be deleted.
 
 - Each [subject](../concepts.md#flow) has an append-only journal of events. The app has one more journal for config versions, proposals and promotions.
 - State, the ledger, the inbox, decision traces and telemetry are all built from the journals.
-- Records fetched from sources are stored once under their content hash, and events refer to them by hash.
-- Sensitive event contents are encrypted with a key per subject.
+- By default, records fetched from sources are stored once under their content hash, and events refer to them by hash. A source can store references instead, for catalogs too large to keep.
+- Event contents the app marks as sensitive are encrypted with a key per subject.
 - Deleting a subject deletes its journal. Deleting one part of a subject's data deletes the key for that part, which leaves the contents unreadable and the history intact.
 - Storage sits behind a trait, with SQLite and Postgres as the defaults.
 

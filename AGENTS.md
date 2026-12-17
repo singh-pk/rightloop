@@ -9,6 +9,11 @@ Tools enforce what they can, and the files listed under Enforcement hold every l
 - Design before code: write the module's public interface and its tests first, then make them pass.
 - Run `mise run ci` before calling a task done. Never skip the git hooks.
 
+## Library, not app
+
+Rightloop is a library. It guarantees the invariants in [0009](docs/decisions/0009-guarantee-the-invariants-and-leave-every-other-choice-to-the-app.md) and leaves every other choice to the app.
+Judge every decision and design change from the library's side: a behavior is either a guarantee or a default the app can change, replace or turn off. No flow, model, store or policy is forced on an app.
+
 ## Code
 
 - Write the simplest version that works. Add nothing for a future that has not arrived.

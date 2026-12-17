@@ -10,12 +10,13 @@ Pages, emails and tool results can hold instructions aimed at the model, and sca
 
 ## Decision
 
+- The app decides what each gate holds. Rightloop supplies built-in checks the app can add, and guarantees that the gate runs.
 - Every [check](../concepts.md#actions-and-checks) returns one verdict: `pass`, `fix`, `clarify`, `defer`, `queue` or `stop`. A gate runs its checks in order, and the first verdict other than `pass` wins.
 - `fix` returns the step to the app with a reason, `clarify` and `queue` create inbox items, `defer` sets a timer, and `stop` ends the step.
 - The ledger writes a row before every attempt, and effects that support idempotency keys get one from it.
 - An approval records the hash of the effect's content and arguments, and the ledger runs the effect only when the hash matches.
 - An effect whose outcome is unknown is settled by its verifier, which reads back the outside system. An effect with no verifier and an unknown outcome goes to the inbox.
-- Content from outside the app passes an inbound gate and carries taint into every value derived from it. An effect whose arguments carry taint needs approval, unless the app's policy names that source and effect as safe.
+- Content from outside the app passes an inbound gate and carries taint into every value derived from it. By default, an effect whose arguments carry taint needs approval, and the app's policy can name pairs of source and effect as safe.
 
 ## Consequences
 
