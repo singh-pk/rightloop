@@ -85,9 +85,23 @@ def still_available(effect):
 app.run()
 ```
 
-Config names the pipeline, the gate's checks in order, and the answerers for each question:
+Config names the answerers, the answerers for each question, the pipeline, and the gate's checks in order:
 
 ```toml
+[answerers.small]
+adapter = "openai-compatible"
+model = "a-small-model"
+
+[answerers.large]
+adapter = "openai-compatible"
+model = "a-large-model"
+
+[routes.preferences]
+answerers = ["small"]
+
+[routes.fit]
+answerers = ["small", "large", "person"]
+
 [pipelines.events]
 source = "catalog"
 stages = ["filter", "score", "pool", "rerank"]
@@ -95,12 +109,6 @@ rerank.question = "fit"
 
 [gates.book]
 checks = ["still_available"]
-
-[routes.preferences]
-answerers = ["provider.small"]
-
-[routes.fit]
-answerers = ["provider.small", "provider.large", "person"]
 ```
 
 ## One booking, end to end
