@@ -9,8 +9,8 @@ Each native client costs build, release and test work on every platform.
 
 ## Decision
 
-- The core is Rust. Clients pull activations from it, run the app's [hooks](../concepts.md#flow), and hand back steps and results. The core never calls client code.
-- The core hands out activations for one subject one at a time, in journal order, so no hook sees a subject's state change under it.
+- The core is Rust. Clients pull activations from it, run the app's [hooks](../concepts.md#flow), and hand back steps and results. The core never calls code in another language, and Rust apps implement the hook traits, which the runtime calls in the same process.
+- The core runs `fold` and `next` for one subject one at a time, in journal order, so neither sees a subject's state change under it. Tools and other hooks inside one step can run in parallel.
 - Clients hold no logic beyond generated types, builders and hook registration. The builders keep taint labels on values built from labeled ones.
 - Every type that crosses a language or process boundary is defined in `spec/rightloop.proto`, and client types and the daemon's API are generated from it.
 - The core runs embedded through a client, or as `rightloopd`, a daemon serving gRPC, HTTP and MCP with the same messages.

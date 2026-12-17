@@ -4,7 +4,7 @@ How apps in other languages use the Rust core. Why it works this way, and the fi
 
 ## How every client works
 
-- **Workers:** a client runs workers that pull activations up to a concurrency limit, so different subjects run in parallel.
+- **Workers:** a client runs workers that pull activations up to a concurrency limit, one per CPU by default, so different subjects run in parallel.
 - **Hand-written code:** idiomatic builders, hook registration and errors. Everything else is generated or runs in the core.
 - **Conformance:** every client passes the suite built from `examples/`.
 
@@ -23,7 +23,7 @@ The app registers these in its own language, and each reaches the client as an a
 | Stage | A custom pipeline stage. |
 | Answerer | A custom answerer, such as a company's internal model. |
 | Step | A custom step kind and how to carry it out. |
-| Learner | Code that turns labels into a proposal. |
+| Learner | A custom learner for the app's own config. |
 
 ## Versions
 
@@ -46,7 +46,7 @@ Each client has its own README, its own tests and its own tasks in `mise.toml`, 
 
 ## Rust
 
-- **Binding:** none. Rust apps depend on the `rightloop` crate and implement the hook traits directly.
+- **Binding:** none. Rust apps depend on the `rightloop` crate and implement the hook traits, which the runtime calls in the same process.
 - **Shape:** the module crates from [architecture.md](architecture.md#modules), each usable alone.
 - **Tests:** Rust apps pass the same conformance suite as every client.
 
@@ -63,7 +63,7 @@ Each client has its own README, its own tests and its own tasks in `mise.toml`, 
 - **Package:** `rightloop` on npm, with one prebuilt native package per platform pulled in as optional dependencies.
 - **Shape:** generated types, promises for every asynchronous call, and Zod or JSON Schema accepted wherever a schema is expected.
 - **Tools:** pnpm for packages, Biome for linting and formatting, Vitest for tests.
-- **Browsers and edge runtimes:** they call `rightloopd` over HTTP. The core never runs in a browser, where its provider keys would be exposed.
+- **Browsers and edge runtimes:** they call the app's own backend, or `rightloopd` over HTTP with a token scoped to one subject. The core never runs in a browser, where its provider keys would be exposed.
 
 ## Go
 

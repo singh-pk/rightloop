@@ -8,14 +8,14 @@ Apps hold personal data, and people can ask for it to be deleted.
 
 ## Decision
 
-- Each [subject](../concepts.md#flow) has an append-only journal of events. The app has one more journal for config versions, proposals and promotions.
+- Each [subject](../concepts.md#flow) has an append-only journal of events. The app has one more journal for config versions, proposals and promotions, or one per tenant when it has tenants.
 - State, the ledger, the inbox, decision traces and telemetry are all built from the journals. State is built by the app's `fold` ([0001](0001-keep-the-flow-in-code-and-models-inside-bounded-steps.md)).
 - Every result is written to the journal before `fold`, `next` or any view reads it.
-- By default, records fetched from sources are stored under their content hash in the journal that fetched them, and events refer to them by hash. A source can store references instead, for catalogs too large to keep.
+- By default, records fetched from sources are stored under their content hash in the journal that fetched them, and events refer to them by hash. A source can store references instead, for catalogs too large to keep, and gives up exact replay of what it returned.
 - The app journal refers to subject events by id and keeps no copies of their contents.
-- Event contents the app marks as sensitive are encrypted with a key per subject, or per part of a subject's data that the app names, such as one conversation.
+- Event contents the app marks as sensitive are encrypted with an encryption key per subject, or per part of a subject's data that the app names, such as one conversation. Snapshots and cached answers built from them are encrypted with the same key.
 - Deleting a subject deletes its journal, its records and its keys. Deleting one part deletes that part's key, which leaves its contents unreadable and the history intact.
-- Storage sits behind a trait, with SQLite and Postgres as the defaults.
+- Storage sits behind a trait. SQLite is the default, and Postgres is built in.
 
 ## Consequences
 
@@ -23,7 +23,7 @@ Apps hold personal data, and people can ask for it to be deleted.
 - Views can be rebuilt or added at any time.
 - Decisions and labels from deleted subjects leave the replay sets the eval gate uses. Config already promoted from them stays, because it holds weights and rules, not their data.
 - A record fetched for many subjects is stored once in each of their journals.
-- Journals grow without bound, so snapshots and retention rules are part of the store.
+- Retention keeps every event by default. An app that drops old events cannot replay them, or rebuild state from them with a new version of `fold` ([0001](0001-keep-the-flow-in-code-and-models-inside-bounded-steps.md)).
 
 ## Alternatives
 
