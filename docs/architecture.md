@@ -22,25 +22,21 @@ How Rightloop's parts fit together. Terms are defined in [concepts.md](concepts.
 - **The executor** runs answerers, pipelines, timers and the ledger around every effect, puts items in the inbox, and writes each result back as an event.
 - **The client** receives the app's hooks as activations, runs them in the app's language and hands back their results ([0007](decisions/0007-build-one-rust-core-that-thin-clients-drive.md)).
 
-## Guarantees
-
-The runtime enforces the guarantees in [0009](decisions/0009-guarantee-the-invariants-and-leave-every-other-choice-to-the-app.md), however an app is configured and whatever it plugs in. Every other behavior described here is a default.
-
 ## Modules
 
 | Module | Does | Decisions |
 | --- | --- | --- |
 | Core | Types, the journal, and the traits for stores, sources, stages, answerers, checks and verifiers | [0001](decisions/0001-keep-the-flow-in-code-and-models-inside-bounded-steps.md), [0002](decisions/0002-make-the-journal-the-only-source-of-truth.md) |
 | Store | Storage trait, SQLite and Postgres, snapshots and retention | [0002](decisions/0002-make-the-journal-the-only-source-of-truth.md) |
-| Slots | Typed slots, standard slots, language detection, asking for missing ones, facts | [0005](decisions/0005-track-where-each-preference-came-from-and-keep-stated-ones-first-by-default.md) |
+| Slots | Typed slots, standard slots, language detection, asking for missing ones | [0005](decisions/0005-track-where-each-preference-came-from-and-keep-stated-ones-first-by-default.md) |
 | Pipeline | The stage trait, and built-in sources, extract, dedupe, filter, score, pool, rerank and decide stages | [0001](decisions/0001-keep-the-flow-in-code-and-models-inside-bounded-steps.md) |
 | Answer | Providers, person, judge, cache, routes, budgets, meter | [0004](decisions/0004-make-answerers-pluggable-and-route-questions-in-config.md) |
 | Gate | Checks, verdicts, built-in checks such as pacing and language, taint | [0003](decisions/0003-check-every-effect-before-it-runs-and-verify-it-after.md) |
-| Ledger | Effects, idempotency, verifiers, receipts | [0003](decisions/0003-check-every-effect-before-it-runs-and-verify-it-after.md) |
+| Ledger | Effects, idempotency, verifiers | [0003](decisions/0003-check-every-effect-before-it-runs-and-verify-it-after.md) |
 | Inbox | Approvals, questions, handoffs, resume | [0003](decisions/0003-check-every-effect-before-it-runs-and-verify-it-after.md) |
-| Learn | Signals, attribution, learners, eval gate, config versions | [0006](decisions/0006-promote-learned-changes-only-through-an-eval-gate.md) |
+| Learn | Signals, labels, learners, eval gate, config versions | [0006](decisions/0006-promote-learned-changes-only-through-an-eval-gate.md) |
 | MCP | The host answerer, serves the inbox to the person's AI app, and brings in MCP servers as tools and sources | [0004](decisions/0004-make-answerers-pluggable-and-route-questions-in-config.md) |
-| Telemetry | OpenTelemetry export, "why" views | [0002](decisions/0002-make-the-journal-the-only-source-of-truth.md) |
+| Telemetry | OpenTelemetry export, and views of why each decision was made, built from its trace | [0002](decisions/0002-make-the-journal-the-only-source-of-truth.md) |
 | Runtime | The loop, the executor, agent steps, jobs and timers, and enforcement of the guarantees | [0001](decisions/0001-keep-the-flow-in-code-and-models-inside-bounded-steps.md), [0007](decisions/0007-build-one-rust-core-that-thin-clients-drive.md) |
 | Daemon | gRPC, HTTP and MCP over the same core | [0007](decisions/0007-build-one-rust-core-that-thin-clients-drive.md) |
 | FFI | A C ABI over protobuf bytes, for the Go client | [0007](decisions/0007-build-one-rust-core-that-thin-clients-drive.md) |
@@ -62,6 +58,9 @@ Dependencies point down these layers, and a module uses only modules in lower la
 
 - **Language:** every type that crosses into a client is defined in `spec/rightloop.proto` ([0007](decisions/0007-build-one-rust-core-that-thin-clients-drive.md)).
 - **Process:** an app runs the core embedded or talks to `rightloopd`, with the same messages ([0007](decisions/0007-build-one-rust-core-that-thin-clients-drive.md)).
+- **Callers:** `rightloopd` accepts only authenticated callers, by mutual TLS or a token the app configures, and each caller is limited to the tenants it is granted.
+- **Tenants:** each tenant's subjects, config and keys are kept apart, in its own store or its own schema.
+- **Keys:** provider keys live in the core's config, read from the environment or from a secret store the app plugs in. They never reach client code or the journal.
 - **Trust:** content from outside the app passes the inbound gate and carries taint into everything derived from it, as a label that crosses into clients with each value ([0003](decisions/0003-check-every-effect-before-it-runs-and-verify-it-after.md)).
 
 ## One booking, end to end

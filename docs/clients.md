@@ -4,11 +4,9 @@ How apps in other languages use the Rust core. Why it works this way, and the fi
 
 ## How every client works
 
-- **The client drives the loop** ([0007](decisions/0007-build-one-rust-core-that-thin-clients-drive.md)). It pulls the next activation from the core, runs the app's code for it in its own language, and hands back the step or the result.
-- **Activations for one subject run one at a time, in order.** A client runs workers that pull activations up to a concurrency limit, so different subjects run in parallel and no two events for one subject ever see the same state.
-- **Types are generated** from `spec/rightloop.proto` ([0007](decisions/0007-build-one-rust-core-that-thin-clients-drive.md)). Hand-written code is limited to idiomatic builders, hook registration and errors.
-- **No logic is duplicated.** Slots, language detection, routing, provider calls, gates, the ledger, pipelines, the inbox and learning run in the core. A client that grows its own copy of any of them is a bug.
-- **Every client passes the conformance suite** built from `examples/`.
+- **Workers:** a client runs workers that pull activations up to a concurrency limit, so different subjects run in parallel.
+- **Hand-written code:** idiomatic builders, hook registration and errors. Everything else is generated or runs in the core.
+- **Conformance:** every client passes the suite built from `examples/`.
 
 ## Hooks
 
@@ -16,13 +14,16 @@ The app registers these in its own language, and each reaches the client as an a
 
 | Hook | What the app supplies |
 | --- | --- |
+| `fold` | The state: new state from state and event. |
 | `next` | The flow: the next step from state and event. |
 | Tool | A call to the app's own APIs, for `call` and `effect` steps. |
 | Check | A rule that returns a verdict, such as "this event is still available". |
 | Verifier | A read-back of the app's outside system that settles an unknown outcome. |
 | Source | Records from the app's own catalogs and feeds. |
+| Stage | A custom pipeline stage. |
 | Answerer | A custom answerer, such as a company's internal model. |
 | Step | A custom step kind and how to carry it out. |
+| Learner | Code that turns labels into a proposal. |
 
 ## Versions
 

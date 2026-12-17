@@ -29,7 +29,7 @@ Pages, emails and tool results can hold instructions aimed at the model, and sca
 - What a person approved is what goes out. A change after approval needs a new approval, so fixes run before approval is asked.
 - A model that is talked into approving cannot act, because no answer from a model counts as an approval.
 - Effects run at most once. Every effect type needs a verifier, or accepts that unknown outcomes reach a person.
-- An injection that slips past the scanner still cannot act alone. Apps that act on outside data see more approvals until they declare which flows are safe.
+- An injection that slips past the inbound gate's checks still cannot act alone. Apps that act on outside data see more approvals until they declare which flows are safe.
 
 ## Alternatives
 

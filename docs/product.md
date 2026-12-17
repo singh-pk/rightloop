@@ -6,7 +6,7 @@ Rightloop is an open-source library for AI apps that act on outside data. The ap
 
 - **Builders:** teams writing chat apps, assistants and background agents that read outside data and take actions for people.
 - **Languages:** Rust directly, and Python, TypeScript and Go through thin clients ([clients.md](clients.md)).
-- **Models:** any provider over an API, the person's own AI app over MCP, or a person ([0004](decisions/0004-make-answerers-pluggable-and-route-questions-in-config.md)).
+- **Answerers:** any model provider over an API, the person's own AI app over MCP, or a person ([0004](decisions/0004-make-answerers-pluggable-and-route-questions-in-config.md)).
 
 ## The problem
 
@@ -24,7 +24,7 @@ Few of these apps learn from the corrections people make, so the same mistakes r
 
 ## Use cases
 
-These shapes guide the design. Each ships as an example in `examples/` with a fake environment and a golden label set, and together they form the conformance suite.
+These shapes guide the design. Each has a fake environment and a golden label set in `examples/`, and an app written in each client language. Together they form the conformance suite.
 
 | Use case | Shape |
 | --- | --- |
@@ -36,8 +36,7 @@ These shapes guide the design. Each ships as an example in `examples/` with a fa
 
 ## What it guarantees
 
-Effects run only after their checks, approvals cover exact content, unknown outcomes are verified, and outside content stays tainted. The full list is in [0009](decisions/0009-guarantee-the-invariants-and-leave-every-other-choice-to-the-app.md).
-Every other behavior is a default the app can change, replace or turn off.
+Rightloop guarantees a short list of invariants, such as that no effect runs without its gate, and leaves every other behavior to the app ([0009](decisions/0009-guarantee-the-invariants-and-leave-every-other-choice-to-the-app.md)).
 
 ## Not in scope
 

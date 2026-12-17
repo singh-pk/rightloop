@@ -6,7 +6,7 @@ Rightloop is open source and meant to be embedded in commercial and open apps al
 
 ## Decision
 
-- All code in the repository is licensed under MIT or Apache 2.0, at the user's choice, as most Rust projects are.
+- All code in the repository is licensed under MIT or Apache 2.0, at the user's choice.
 - Contributions are licensed under the same terms.
 - Dependencies must use licenses listed in `deny.toml`, which are compatible with both.
 

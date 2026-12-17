@@ -7,14 +7,17 @@ Every other doc uses these terms as defined here.
 | Term | Meaning |
 | --- | --- |
 | App | Code that builds its state from events and returns the next step. |
-| Subject | Whose work this is: a person, account, conversation or tenant. Each subject has its own journal. |
+| Subject | Whose work this is: a person, account or conversation. Each subject has its own journal. |
+| Tenant | A group of subjects, such as one customer of the app, with its own config scope and keys. |
 | Event | Something that happened: a message, answer, approval, tool result, timer or effect outcome. |
 | Journal | An append-only log of events: one per subject, and one for the app's config and learning. Every other record is built from them. |
 | Step | What the app wants next, returned as a value. The kinds are listed under [Steps](#steps). |
 | `fold` | The app's pure function from state and event to new state. The core stores snapshots of its result. |
 | `next` | The app's pure function from state and event to step. |
+| Decision | A step `next` returns, or a pipeline's outcome for one record. |
+| Inputs hash | The hash of the state, event and records a decision was made from. |
 | Executor | The part of the core that carries out each step and writes its result back as an event. |
-| Hook | App code the core runs through its client: `fold`, `next`, a tool, check, verifier, source, answerer or custom step. |
+| Hook | App code a client runs when the core hands it an activation, such as `fold`, `next`, a tool or a check. |
 | Activation | A unit of work the core hands a client: an event for `fold` and `next`, or another hook to run. |
 | Job | Timed work that runs on a schedule, outside `next`. |
 
@@ -36,19 +39,17 @@ Every other doc uses these terms as defined here.
 
 Apps add their own step kinds, carried out by their own hooks.
 
+Three paths reach a person. `ask` fills missing slots, an `infer` whose route includes a person gets a typed answer like any other answerer, and a check's `clarify` verdict asks before an effect runs.
+
 ## People and preferences
 
 | Term | Meaning |
 | --- | --- |
-| Slot | A typed field about the subject, with its source, confidence, provenance, staleness and policy. A hard slot is a constraint that filters, and a soft slot is a preference that scores. |
-| Standard slot | A slot every subject has, which the core uses by default: language, timezone, locale and currency. |
-| Stated slot | A value the person gave. |
-| Inferred slot | A value a model read from what the person shared, such as a resume, before the person confirms it. |
-| Learned slot | A value drawn from the person's signals over time. |
-| Default slot | A value the app sets when the person has given none. |
-| Fact | A slot with an id that drafts cite. |
+| Slot | A typed field about the subject, with its value's source, confidence, staleness and policy. A hard slot is a constraint that filters, and a soft slot is a preference that scores. |
+| Source of a value | Where a slot's value came from: stated by the person, inferred by a model from what the person shared, learned from their signals, or a default the app sets. |
+| Standard slot | A slot every subject has, which the core uses by default. |
+| Fact | A slot value or record with an id that a draft cites. |
 | Inbox | Items waiting for a person: approvals, questions and handoffs. |
-| Handoff | A conversation a person has taken over from the app, until they hand it back. |
 
 ## Questions and answers
 
@@ -69,10 +70,9 @@ Apps add their own step kinds, carried out by their own hooks.
 | --- | --- |
 | Source | Where outside items come from: an API, a feed, a page or a tool. |
 | Record | A typed item extracted from a source. |
-| Untrusted | Content from outside the app. It is guarded on entry and carries taint. |
-| Taint | A label untrusted content puts on every value derived from it, in the core and in the client types. |
+| Taint | A label that content from outside the app puts on every value derived from it, in the core and in the client types. |
 | Declassify | A call in app code that clears taint from a value, with a reason the journal records. |
-| Pipeline | A named chain of stages over records, arranged by the app from built-in stages and its own. The built-in stages are extract, dedupe, filter, score, pool, rerank and decide. Score combines features, soft scores from 0 to 1 with explanations, by weights. Decide maps score ranges, called bands, to outcomes the app names, such as auto, approve, log or drop. |
+| Pipeline | A named chain of stages over records, arranged by the app from built-in stages and its own. The built-in stages are extract, dedupe, filter, score, pool, rerank and decide. Score combines soft scores from 0 to 1, each with an explanation, by weights. Decide maps score ranges to outcomes the app names, such as auto, approve, log or drop. |
 | Filter | A hard rule that drops a record and records why. |
 | Pool | The top records per group, so one group never buries another. |
 | Decision trace | Every stage's verdict on one record, with the config version that made it. |
@@ -88,7 +88,6 @@ Apps add their own step kinds, carried out by their own hooks.
 | Verdict | `pass`, `fix`, `clarify`, `defer`, `queue` or `stop`. |
 | Ledger | The record of every effect and its state, written before each attempt. |
 | Verifier | A read-back that settles an effect whose outcome is unknown. |
-| Receipt | What an effect actually sent or submitted. |
 
 ## Learning
 
@@ -96,7 +95,6 @@ Apps add their own step kinds, carried out by their own hooks.
 | --- | --- |
 | Signal | A human or outcome event about a decision: approve, reject, edit, label, click, reply. |
 | Label | A signal tied to the decision trace it is about. |
-| Prediction | A model's answer to a question a person also answered. |
 | Learner | Code that turns labels into a proposal. |
 | Proposal | A change to config, with the evidence for it. |
 | Eval gate | A replay of labeled decisions that a proposal must pass before it is promoted. |
