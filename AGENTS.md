@@ -24,6 +24,8 @@ Tools enforce what they can, and the files listed under Enforcement hold every l
 - Each fact lives in exactly one place. Link to it instead of repeating it.
 - Each doc covers only its own subject.
 - Short, plain and in the present tense.
+- Use the terms in [docs/concepts.md](docs/concepts.md) as defined there.
+- Decisions follow [docs/decisions/README.md](docs/decisions/README.md).
 
 ## Pure content
 

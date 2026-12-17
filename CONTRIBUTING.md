@@ -4,6 +4,7 @@
 
 - Everyone in the project follows the [code of conduct](CODE_OF_CONDUCT.md).
 - Open an issue for anything larger than a small fix, so the design can be agreed first.
+- A change to a design choice edits its decision in [docs/decisions](docs/decisions/README.md) in the same pull request.
 
 ## Making a change
 
@@ -13,4 +14,4 @@
 
 ## License
 
-By contributing, you agree that your contribution is licensed under [MIT](LICENSE-MIT) or [Apache 2.0](LICENSE-APACHE).
+By contributing, you agree that your contribution is licensed under [MIT](LICENSE-MIT) or [Apache 2.0](LICENSE-APACHE), as described in [0015](docs/decisions/0015-license-under-mit-or-apache-2-0.md).
