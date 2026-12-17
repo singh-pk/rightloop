@@ -9,7 +9,7 @@ Every other doc uses these terms as defined here.
 | App | Code that folds events into its state and returns the next step. |
 | Subject | Whose work this is: a person, account, conversation or tenant. Each subject has its own journal. |
 | Event | Something that happened: a message, answer, approval, tool result, timer or effect outcome. |
-| Journal | The append-only log of a subject's events. Every other record is built from it. |
+| Journal | An append-only log of events: one per subject, and one for the app's config and learning. Every other record is built from them. |
 | Step | What the app wants next, returned as a value. The kinds are listed under [Steps](#steps). |
 | `next` | The app's pure function from state and event to step. |
 | Executor | The part of the core that carries out each step and writes its result back as an event. |
