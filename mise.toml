@@ -52,6 +52,10 @@ run = [
   "gitleaks git --redact --no-banner",
 ]
 
+[tasks.github]
+description = "Apply the repository settings and rulesets in .github/settings to GitHub"
+run = ".github/settings/apply.sh"
+
 [tasks.ci]
 description = "Every check, run on every pull request"
 depends = ["lint", "test", "audit"]
