@@ -1,4 +1,5 @@
 mod file;
+mod link;
 mod repo;
 mod report;
 mod rules;

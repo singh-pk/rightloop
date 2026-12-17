@@ -3,6 +3,7 @@ mod broken_links;
 mod comment_share;
 mod comment_style;
 mod decision_format;
+mod downward_links;
 mod file_length;
 
 use crate::file::{File, Kind};
@@ -13,7 +14,7 @@ struct Rule {
     check: fn(&File) -> Vec<Violation>,
 }
 
-const RULES: [Rule; 6] = [
+const RULES: [Rule; 7] = [
     Rule {
         kinds: &[Kind::Rust, Kind::Markdown],
         check: banned_phrases::check,
@@ -33,6 +34,10 @@ const RULES: [Rule; 6] = [
     Rule {
         kinds: &[Kind::Markdown],
         check: decision_format::check,
+    },
+    Rule {
+        kinds: &[Kind::Markdown],
+        check: downward_links::check,
     },
     Rule {
         kinds: &[Kind::Rust, Kind::Markdown],

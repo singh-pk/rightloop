@@ -26,6 +26,7 @@ Tools enforce what they can, and the files listed under Enforcement hold every l
 - Short, plain and in the present tense.
 - Use the terms in [docs/concepts.md](docs/concepts.md) as defined there.
 - Decisions follow [docs/decisions/README.md](docs/decisions/README.md).
+- Docs link only downward, in the layer order `xtask` holds, and a decision links only to earlier decisions.
 
 ## Pure content
 
@@ -39,7 +40,7 @@ That context belongs in commit messages and issues.
 | --- | --- |
 | Formatting | `rustfmt.toml`, `.taplo.toml`, `.rumdl.toml`, `.editorconfig` with `editorconfig-checker` |
 | Lints, panics, function size, complexity, nesting | `Cargo.toml` lints, `clippy.toml` |
-| File size, comment share and style, history and unfinished-work phrases, links, decision format | `xtask` |
+| File size, comment share and style, history and unfinished-work phrases, links and their direction, decision format | `xtask` |
 | Duplicated code | `.jscpd.json` |
 | Coverage floor | `mise.toml` test task |
 | Dependency licenses, advisories, sources | `deny.toml` |
