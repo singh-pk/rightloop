@@ -19,7 +19,7 @@ Few of these apps learn from the corrections people make, so the same mistakes r
 1. **Runs the app's flow as code.** The app returns the next step from its state, and Rightloop carries it out ([0001](decisions/0001-let-code-decide-and-models-answer-typed-questions.md)).
 2. **Asks models narrow questions.** Every model call has a schema, and code checks each answer before it counts.
 3. **Checks every action.** Effects pass an ordered chain of checks and a ledger before they run ([0004](decisions/0004-settle-every-check-with-one-of-six-verdicts.md)).
-4. **Keeps people in charge.** One inbox holds approvals, questions only a person can answer, and handoffs.
+4. **Keeps people in charge.** One [inbox](concepts.md#people-and-preferences) holds approvals, questions only a person can answer, and handoffs.
 5. **Learns from corrections.** Approvals, edits and labels tune thresholds, weights and prompts, behind an eval gate ([0012](decisions/0012-promote-learned-changes-only-through-an-eval-gate.md)).
 
 ## Use cases
@@ -39,7 +39,7 @@ These shapes guide the design. Each ships as an example in `examples/` with a fa
 - Let a model choose the next step.
 - Run an effect that has not passed its checks ([invariants](architecture.md#invariants)).
 - Retry an effect whose outcome is unknown without checking first ([invariants](architecture.md#invariants)).
-- Let a learned preference override one the person stated ([0013](decisions/0013-keep-stated-and-learned-preferences-apart.md)).
+- Let an inferred or learned preference override one the person stated ([0013](decisions/0013-keep-stated-and-learned-preferences-apart.md)).
 
 ## Not in scope
 
