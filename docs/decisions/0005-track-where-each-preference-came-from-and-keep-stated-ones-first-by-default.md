@@ -13,10 +13,11 @@ Language, timezone, locale and currency shape every reply, question, schedule an
 - Every [slot](../concepts.md#people-and-preferences) value records its source: stated, inferred, learned or default.
 - By default, a stated value wins over values from every other source, and a conflict with a stated value becomes a question for the person. The app can change the order, or keep the stated value without asking, or only log the conflict.
 - Every subject has standard slots: language, timezone, locale and currency. Currency defaults from locale. Apps add their own slots and set defaults for the standard ones.
-- Timezone and locale come from what the client reports, and every event carries its time and the subject's timezone.
-- By default, the core passes the standard slots to every question and reply, and an app can leave them out per question. Waits, jobs and sending windows use the subject's timezone.
+- By default, timezone and locale come from what the client reports, and the app can set them itself. Every event carries its time and the subject's timezone.
+- By default, the core passes the standard slots to every question, and an app can leave them out per question.
+- By default, waits, jobs and sending windows use the subject's timezone, and the app can set another for each one.
 - Money is an amount in minor units with a currency code, and a time is an instant with a zone.
-- Language detection on the person's messages and on records from sources is off until the app turns it on. A fast detector, not a model, fills an inferred value with its confidence, and leaves the slot unchanged below a confidence floor.
+- Language detection on the person's messages and on records from sources is off until the app turns it on. A fast detector, not a model, fills an inferred value with its confidence, and leaves the slot unchanged below a confidence floor the app sets, 0.8 by default.
 - An app setting chooses whether replies follow the language of the latest message, the default, or the preferred language. A built-in check, which the app adds to a gate, confirms that a draft is in the reply's language.
 
 ## Consequences
