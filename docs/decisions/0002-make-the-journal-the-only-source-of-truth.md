@@ -27,4 +27,4 @@ Apps hold personal data, and people can ask for it to be deleted.
 - **Separate tables for state, approvals, sends and traces:** familiar, but they drift apart, and nothing records what was known at decision time.
 - **Storing only the latest state:** smaller, but it loses the history that replay, learning and audits need.
 - **One journal for the whole app:** simple global ordering, but one person's data cannot be removed on its own, and every subject contends for one log.
-- **Storing references to source data instead of the data:** smaller, but a replay fetches new data and is no longer a replay.
+- **Storing references to source data instead of the data:** smaller, but a replay fetches new data, so it does not repeat what the app saw.
