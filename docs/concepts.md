@@ -36,6 +36,7 @@ Every other doc uses these terms as defined here.
 | Term | Meaning |
 | --- | --- |
 | Slot | A typed field about the subject, with its source, confidence, provenance, staleness and policy. A hard slot is a constraint that filters, and a soft slot is a preference that scores. |
+| Standard slot | A slot every subject has and the core uses: language, timezone and locale. |
 | Stated slot | A value the person gave. |
 | Inferred slot | A value a model read from what the person shared, such as a resume, before the person confirms it. |
 | Learned slot | A value drawn from the person's signals over time. |
@@ -48,11 +49,14 @@ Every other doc uses these terms as defined here.
 
 | Term | Meaning |
 | --- | --- |
-| Question | A typed request for a judgment: schema, context, allowed references, validators and an answerer policy. |
+| Question | A named, typed request for a judgment: schema, context, allowed references and validators. Its name selects its route. |
 | Answerer | What answers a question: a provider model, the host AI over MCP, a person, a judge or a cache. |
 | Judge | An answerer that grades another answer against a rubric, for checks and evals. |
 | Host | The person's own AI app, connected over MCP. |
 | Answer | A validated reply to a question, stored with who gave it. |
+| Route | The answerers a question goes to, in order, set in config. |
+| Budget | A cap on the cost and time of answering a question. |
+| Meter | The count of model calls and spend per subject and per app. |
 
 ## Data and ranking
 

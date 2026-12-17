@@ -39,15 +39,15 @@ These hold however an app is configured:
 | --- | --- | --- |
 | Core | Types, journal, the loop, invariants | [0001](decisions/0001-let-code-decide-and-models-answer-typed-questions.md), [0002](decisions/0002-keep-next-pure.md), [0003](decisions/0003-make-the-journal-the-only-source-of-truth.md) |
 | Store | Storage trait, SQLite and Postgres | [0003](decisions/0003-make-the-journal-the-only-source-of-truth.md) |
-| Slots | Typed slots, asking for missing ones, facts | [0013](decisions/0013-keep-stated-and-learned-preferences-apart.md) |
+| Slots | Typed slots, standard slots, language detection, asking for missing ones, facts | [0013](decisions/0013-keep-stated-and-learned-preferences-apart.md), [0016](decisions/0016-give-every-subject-standard-slots-the-core-uses.md) |
 | Pipeline | Sources, extract, dedupe, filter, score, pool, rerank, decide | [0001](decisions/0001-let-code-decide-and-models-answer-typed-questions.md) |
-| Answer | Answerer trait, providers, host, person, judge, cache | [0008](decisions/0008-make-answerers-pluggable-and-reach-the-host-through-tool-calls.md) |
+| Answer | Answerer trait, providers, host, person, judge, cache, routes, budgets, meter | [0008](decisions/0008-make-answerers-pluggable-and-reach-the-host-through-tool-calls.md), [0017](decisions/0017-route-questions-to-answerers-in-versioned-config.md) |
 | Gate | Checks, verdicts, built-in checks, taint | [0004](decisions/0004-settle-every-check-with-one-of-six-verdicts.md), [0007](decisions/0007-taint-untrusted-input-and-require-approval-when-it-reaches-an-effect.md) |
 | Ledger | Effects, idempotency, verifiers, receipts | [0005](decisions/0005-bind-approval-to-the-exact-content.md), [0006](decisions/0006-verify-unknown-outcomes-and-never-retry-them-blindly.md) |
 | Inbox | Approvals, questions, handoffs, resume | [0004](decisions/0004-settle-every-check-with-one-of-six-verdicts.md) |
 | Learn | Signals, attribution, learners, eval gate, config versions | [0012](decisions/0012-promote-learned-changes-only-through-an-eval-gate.md) |
 | MCP | MCP surface, code mode, importing MCP servers | [0008](decisions/0008-make-answerers-pluggable-and-reach-the-host-through-tool-calls.md) |
-| Telemetry | OpenTelemetry export, "why" views, meter | [0003](decisions/0003-make-the-journal-the-only-source-of-truth.md) |
+| Telemetry | OpenTelemetry export, "why" views | [0003](decisions/0003-make-the-journal-the-only-source-of-truth.md) |
 | Daemon | gRPC, HTTP and MCP over the same core | [0011](decisions/0011-run-embedded-or-as-a-daemon-on-one-protocol.md) |
 | FFI | A C ABI over protobuf bytes, for the Go client | [0014](decisions/0014-write-clients-for-python-typescript-and-go-first.md) |
 
