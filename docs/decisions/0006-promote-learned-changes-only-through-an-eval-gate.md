@@ -10,7 +10,7 @@ Corrections from people are the best data an app has, and changes learned from t
 - No learner runs until the app adds one. Rightloop supplies built-in learners for thresholds and weights.
 - An automatic promotion happens only after a replay of labeled decisions shows it does no worse than the live config on the metrics the app names. By default these are agreement with the labels and cost per decision.
 - Promotion is set per app to off, suggest or auto, with suggest as the default.
-- Every config is a version in the app journal, and the latest version is live. Promoted changes are new versions. Config the app supplies becomes a new version only when it differs from the config it last supplied, so a restart does not undo a promotion.
+- Every config is a version in the app journal, and the latest version is live. A version is the config the app supplies with promoted changes on top. Config the app supplies becomes a new version only when it differs from what it last supplied, and its changed keys replace promoted values for those keys only, so a restart or an unrelated change keeps every promotion.
 - A change a person makes by hand is a new config version too, and skips the eval gate unless the app requires it. A person promoting a proposal is a change by hand, recorded with who made it.
 
 ## Consequences

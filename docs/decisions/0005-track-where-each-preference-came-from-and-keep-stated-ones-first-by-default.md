@@ -11,8 +11,8 @@ Language, timezone, locale and currency shape every reply, question, schedule an
 ## Decision
 
 - Every [slot](../concepts.md#people-and-preferences) value records its source: stated, inferred, learned or default.
-- By default, a stated value wins over values from every other source, and a conflict with a stated value becomes a question for the person. The app can change the order, or keep the stated value without asking, or only log the conflict.
-- Every subject has standard slots: language, timezone, locale and currency. Currency defaults from locale. Apps add their own slots and set defaults for the standard ones.
+- By default, a stated value wins over values from every other source, and a conflict with a stated value becomes a question for the person. The app can change the order for each slot, or keep the stated value without asking, or only log the conflict.
+- Every subject has standard slots: language, timezone, locale and currency. Currency follows locale unless the app or the person sets it. Apps add their own slots and set defaults for the standard ones.
 - By default, timezone and locale come from what the client reports, and the app can set them itself. Every event carries its time and the subject's timezone.
 - By default, the core passes the standard slots to every question, and an app can leave them out per question.
 - By default, waits, jobs and sending windows use the subject's timezone, and the app can set another for each one.

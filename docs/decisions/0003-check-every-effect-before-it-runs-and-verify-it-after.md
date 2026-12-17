@@ -12,16 +12,16 @@ Pages, emails and tool results can hold instructions aimed at the model, and sca
 ## Decision
 
 - The app decides what each gate holds. Rightloop supplies built-in checks the app can add, and guarantees that the gate runs.
-- Every tool the app declares as an effect has a gate. `reply` steps pass a reply gate, which has no checks by default.
+- Every tool the app declares as an effect has a gate. `reply` steps pass a reply gate, which has no checks by default, and get a ledger row like an effect.
 - Every [check](../concepts.md#actions-and-checks) returns one verdict: `pass`, `fix`, `clarify`, `defer`, `queue` or `stop`. A gate runs its checks in order, and the first verdict other than `pass` wins.
 - `fix` returns the step to the app with a reason. `clarify` asks the person a question and returns the answer to the app as an event. `queue` asks the person to approve or reject this exact step. `defer` sets a timer. `stop` ends the step, and `next` receives an event with the reason.
-- Only an authenticated person whom the app allows to approve for that subject approves. Through MCP, the person answers an approval prompt directly, such as an elicitation, and a tool call a model makes never counts as an approval.
+- An approval records the person the app authenticated and allows to approve for that subject. A tool call or answer from a model never counts as one. Through MCP, the approval prompt goes to the person, such as an elicitation. The core cannot tell a person from a host that answers prompts by itself, so the app chooses which hosts receive approval prompts.
 - An approval records the hash of the effect's content and arguments. When it arrives, the gate runs again on the approved step, and a check that asked for approval passes when an approval for the step's hash is recorded. A rejection reaches `next` as an event with the person's reason.
 - The ledger writes a row before every attempt, runs the effect only when its hash matches the approval, and gives an idempotency key to effects that support one.
-- An effect whose outcome is unknown is settled by its verifier, which reads back the outside system. With no verifier, it goes to the inbox by default. The app can instead give it up, which closes its ledger row without a retry and sends `next` an event.
-- Content from outside the app passes an inbound gate, which has no checks by default. Rightloop supplies an injection scanner the app can add.
-- Outside content carries taint into every value derived from it. Taint is a label on the protobuf types, and the client builders keep it on values built from labeled ones. App code clears it only by a declassify with a reason, which the journal records.
-- By default, an effect whose arguments carry taint needs approval. The app's policy can name pairs of source and effect as safe, or turn the rule off.
+- An effect whose outcome is unknown is settled by its verifier, which reads back the outside system. With no verifier, it goes to the inbox by default. The effect's settings can give it up instead, which closes its ledger row without a retry and sends `next` an event.
+- Content from outside the app passes an inbound gate, which has no checks by default. Rightloop supplies an injection scanner the app can add. Every source is outside content unless the app marks it as trusted.
+- Outside content carries taint into every record and model answer derived from it. Taint is a label on the protobuf types, and the client builders keep it on values built from labeled ones. App code clears it only by a declassify with a reason, which the journal records. A value app code builds from raw content without the builders carries no label, so the guarantee covers what the core and the builders make.
+- A built-in `taint` check returns `queue` when an effect's arguments carry taint. By default it runs after the app's own checks in every effect gate, and the app can name pairs of source and effect as safe, move the check or remove it.
 
 ## Consequences
 
@@ -30,7 +30,7 @@ Pages, emails and tool results can hold instructions aimed at the model, and sca
 - What a person approved is what goes out. A change after approval needs a new approval, so fixes run before approval is asked.
 - A model that is talked into approving cannot act, because no answer from a model counts as an approval.
 - Effects run at most once. An effect type without a verifier sends unknown outcomes to a person or gives them up.
-- An injection that slips past the inbound gate's checks still cannot act alone. Apps that act on outside data see more approvals until they declare which flows are safe.
+- An injection that slips past the inbound gate's checks still cannot act alone. Apps that act on outside data see more approvals until they name which pairs are safe.
 
 ## Alternatives
 

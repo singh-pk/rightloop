@@ -30,8 +30,8 @@ Judge every decision and design change from the library's side: a behavior is ei
 - Each doc covers only its own subject.
 - Short, plain and in the present tense.
 - Use the terms in [docs/concepts.md](docs/concepts.md) as defined there.
-- Decisions follow [docs/decisions/README.md](docs/decisions/README.md).
-- Docs link only downward, in the layer order `xtask` holds, and a decision links only to earlier decisions.
+- Decision records follow [docs/decisions/README.md](docs/decisions/README.md).
+- Docs link only downward, in the layer order `xtask` holds, and a decision record links only to earlier ones.
 
 ## Pure content
 

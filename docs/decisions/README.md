@@ -1,4 +1,4 @@
-# Decisions
+# Decision records
 
 Each file records one decision that shapes Rightloop: what was chosen and why.
 

@@ -9,13 +9,13 @@ Models are needed for judgment and language: fit, tone, intent, extraction and d
 ## Decision
 
 - The app's flow is a pure function `next(state, event) -> step` with no I/O. Every outside interaction is a [step](../concepts.md#steps) that the runtime carries out and reports back as an event.
-- The app builds its state with a pure function `fold(state, event) -> state`. The core runs it over each new event and stores snapshots, so state is rebuilt from the latest snapshot and the events after it. Each snapshot records the version of `fold` that made it, and a new version rebuilds state from the first event.
+- The app builds its state with a pure function `fold(state, event) -> state`. The core runs it over each new event and stores a snapshot every 100 events by default, so state is rebuilt from the latest snapshot and the events after it. Each snapshot records the version of `fold` that made it, and a new version rebuilds state from the first event.
 - Apps write `next` in any style: a state machine, a builder from their client, or a graph library of their own.
 - Models act only inside steps. An `infer` step asks a [question](../concepts.md#questions-and-answers). An `agent` step lets a model pick among the tools the app lists, for the turns and budget the app sets, and then returns control to `next`.
 - How much a model decides is the app's choice for each flow.
 - Every tool call a model makes is recorded as an event, and its result is outside content and carries taint. An `effect` tool a model picks goes through its gate like any other effect.
 - Code checks each answer before it counts. A draft is an answer too: its text and the ids of the facts it cites.
-- The app declares each tool's kind, and a tool that changes anything outside the app is declared as an effect. The test harness and the conformance suite flag a `call` tool that writes.
+- The app declares each tool's kind, and a tool that changes anything outside the app is declared as an effect. In tests against a fake environment, the harness flags a `call` tool that writes.
 - Apps add their own step kinds, carried out by their own hooks.
 
 ## Consequences

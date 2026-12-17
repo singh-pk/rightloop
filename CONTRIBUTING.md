@@ -4,7 +4,7 @@
 
 - Everyone in the project follows the [code of conduct](CODE_OF_CONDUCT.md).
 - Open an issue for anything larger than a small fix, so the design can be agreed first.
-- A change to a design choice edits its decision in [docs/decisions](docs/decisions/README.md) in the same pull request.
+- A change to a design choice edits its decision record in [docs/decisions](docs/decisions/README.md) in the same pull request.
 
 ## Making a change
 
