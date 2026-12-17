@@ -9,14 +9,17 @@ A library that guarantees nothing gives apps no reason to use it.
 ## Decision
 
 - Rightloop guarantees these, however an app is configured and whatever it plugs in:
-  1. No effect runs without passing its gate and getting a ledger row first ([0003](0003-check-every-effect-before-it-runs-and-verify-it-after.md)).
-  2. An approval covers only the exact content approved ([0003](0003-check-every-effect-before-it-runs-and-verify-it-after.md)).
+  1. No tool declared as an effect runs without passing its gate and getting a ledger row first ([0003](0003-check-every-effect-before-it-runs-and-verify-it-after.md)).
+  2. Only an authenticated person approves an effect, never a model, and the approval covers only the exact content approved ([0003](0003-check-every-effect-before-it-runs-and-verify-it-after.md)).
   3. An effect with an unknown outcome is verified before anything else happens to it ([0003](0003-check-every-effect-before-it-runs-and-verify-it-after.md)).
-  4. Content from outside the app carries taint into every value derived from it ([0003](0003-check-every-effect-before-it-runs-and-verify-it-after.md)).
+  4. Content from outside the app carries taint into every value derived from it, in the core and in the client types, and app code clears taint only by a declassify that the journal records ([0003](0003-check-every-effect-before-it-runs-and-verify-it-after.md)).
   5. A model answer reaches state only after its schema and validators pass ([0001](0001-keep-the-flow-in-code-and-models-inside-bounded-steps.md)).
   6. Every answer records its answerer, and every decision records its config version and inputs hash ([0002](0002-make-the-journal-the-only-source-of-truth.md)).
+  7. State is built only by folding the journal's events, and every result is written to the journal before anything reads it ([0002](0002-make-the-journal-the-only-source-of-truth.md)).
+  8. `fold` and `next` receive only state and an event, and a replay reports the first step that differs from the journal ([0001](0001-keep-the-flow-in-code-and-models-inside-bounded-steps.md)).
+  9. Activations for one subject run one at a time, in journal order ([0007](0007-build-one-rust-core-that-thin-clients-drive.md)).
 - Every other behavior is a default the app can change, replace or turn off: how its flow is written, how much a model decides, steps, pipeline stages and outcomes, slots, answerers and routes, stores, checks, learning, and when a person is involved.
-- Every module is replaceable. The runtime enforces the guarantees whatever is plugged in, so the gate, the ledger and the journal can be replaced but never bypassed.
+- The runtime is fixed and enforces the guarantees. Every other module is replaceable, and Rightloop ships a conformance suite that a replacement gate, ledger or store passes to keep the guarantees.
 - Each default is documented as a default, together with the setting that changes it.
 
 ## Consequences
@@ -24,9 +27,11 @@ A library that guarantees nothing gives apps no reason to use it.
 - Apps with different flows and policies use one library without forking it.
 - A new feature ships as a building block or as a default the app can turn off, never as a required workflow.
 - The guarantees are short and fixed, so changing one is a breaking change.
+- Apps keep `fold` and `next` pure and declare their effect tools, because the guarantees rest on both.
 
 ## Alternatives
 
 - **An opinionated framework:** a fast start, but apps that differ fight it or leave it.
 - **A toolkit with no guarantees:** the most freedom, but nothing holds across apps, which is the reason to use a shared core.
+- **A replaceable runtime too:** the most freedom, but a replacement runtime could skip the gate, and nothing would hold.
 - **Guarantees that apps can turn off too:** the most flexible, but an app could then skip its gate, and the guarantees would mean nothing.

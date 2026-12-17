@@ -10,7 +10,8 @@ Each native client costs build, release and test work on every platform.
 ## Decision
 
 - The core is Rust. Clients pull activations from it, run the app's [hooks](../concepts.md#flow), and hand back steps and results. The core never calls client code.
-- Clients hold no logic beyond generated types, builders and hook registration.
+- The core hands out activations for one subject one at a time, in journal order, so no hook sees a subject's state change under it.
+- Clients hold no logic beyond generated types, builders and hook registration. The builders keep taint labels on values built from labeled ones.
 - Every type that crosses a language or process boundary is defined in `spec/rightloop.proto`, and client types and the daemon's API are generated from it.
 - The core runs embedded through a client, or as `rightloopd`, a daemon serving gRPC, HTTP and MCP with the same messages.
 - The first clients are Python and TypeScript, which bind through their native extension tools, and Go, which binds through cgo to a C ABI that passes protobuf bytes. Other languages use the daemon.

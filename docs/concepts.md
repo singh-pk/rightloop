@@ -6,15 +6,16 @@ Every other doc uses these terms as defined here.
 
 | Term | Meaning |
 | --- | --- |
-| App | Code that folds events into its state and returns the next step. |
+| App | Code that builds its state from events and returns the next step. |
 | Subject | Whose work this is: a person, account, conversation or tenant. Each subject has its own journal. |
 | Event | Something that happened: a message, answer, approval, tool result, timer or effect outcome. |
 | Journal | An append-only log of events: one per subject, and one for the app's config and learning. Every other record is built from them. |
 | Step | What the app wants next, returned as a value. The kinds are listed under [Steps](#steps). |
+| `fold` | The app's pure function from state and event to new state. The core stores snapshots of its result. |
 | `next` | The app's pure function from state and event to step. |
 | Executor | The part of the core that carries out each step and writes its result back as an event. |
-| Hook | App code the core runs through its client: `next`, a tool, check, verifier, source, answerer or custom step. |
-| Activation | A unit of work the core hands a client: an event for `next`, or another hook to run. |
+| Hook | App code the core runs through its client: `fold`, `next`, a tool, check, verifier, source, answerer or custom step. |
+| Activation | A unit of work the core hands a client: an event for `fold` and `next`, or another hook to run. |
 | Job | Timed work that runs on a schedule, outside `next`. |
 
 ## Steps
@@ -69,7 +70,8 @@ Apps add their own step kinds, carried out by their own hooks.
 | Source | Where outside items come from: an API, a feed, a page or a tool. |
 | Record | A typed item extracted from a source. |
 | Untrusted | Content from outside the app. It is guarded on entry and carries taint. |
-| Taint | The mark untrusted content leaves on every value derived from it. |
+| Taint | A label untrusted content puts on every value derived from it, in the core and in the client types. |
+| Declassify | A call in app code that clears taint from a value, with a reason the journal records. |
 | Pipeline | A named chain of stages over records, arranged by the app from built-in stages and its own. The built-in stages are extract, dedupe, filter, score, pool, rerank and decide. Score combines features, soft scores from 0 to 1 with explanations, by weights. Decide maps score ranges, called bands, to outcomes the app names, such as auto, approve, log or drop. |
 | Filter | A hard rule that drops a record and records why. |
 | Pool | The top records per group, so one group never buries another. |

@@ -9,17 +9,20 @@ Apps hold personal data, and people can ask for it to be deleted.
 ## Decision
 
 - Each [subject](../concepts.md#flow) has an append-only journal of events. The app has one more journal for config versions, proposals and promotions.
-- State, the ledger, the inbox, decision traces and telemetry are all built from the journals.
-- By default, records fetched from sources are stored once under their content hash, and events refer to them by hash. A source can store references instead, for catalogs too large to keep.
-- Event contents the app marks as sensitive are encrypted with a key per subject.
-- Deleting a subject deletes its journal. Deleting one part of a subject's data deletes the key for that part, which leaves the contents unreadable and the history intact.
+- State, the ledger, the inbox, decision traces and telemetry are all built from the journals. State is built by the app's `fold` ([0001](0001-keep-the-flow-in-code-and-models-inside-bounded-steps.md)).
+- Every result is written to the journal before `fold`, `next` or any view reads it.
+- By default, records fetched from sources are stored under their content hash in the journal that fetched them, and events refer to them by hash. A source can store references instead, for catalogs too large to keep.
+- The app journal refers to subject events by id and keeps no copies of their contents.
+- Event contents the app marks as sensitive are encrypted with a key per subject, or per part of a subject's data that the app names, such as one conversation.
+- Deleting a subject deletes its journal, its records and its keys. Deleting one part deletes that part's key, which leaves its contents unreadable and the history intact.
 - Storage sits behind a trait, with SQLite and Postgres as the defaults.
 
 ## Consequences
 
 - Replay, audit and eval read the same records the app ran on, including what each source returned at the time.
 - Views can be rebuilt or added at any time.
-- Decisions from deleted subjects leave the replay sets the eval gate uses.
+- Decisions and labels from deleted subjects leave the replay sets the eval gate uses. Config already promoted from them stays, because it holds weights and rules, not their data.
+- A record fetched for many subjects is stored once in each of their journals.
 - Journals grow without bound, so snapshots and retention rules are part of the store.
 
 ## Alternatives
@@ -27,4 +30,5 @@ Apps hold personal data, and people can ask for it to be deleted.
 - **Separate tables for state, approvals, sends and traces:** familiar, but they drift apart, and nothing records what was known at decision time.
 - **Storing only the latest state:** smaller, but it loses the history that replay, learning and audits need.
 - **One journal for the whole app:** simple global ordering, but one person's data cannot be removed on its own, and every subject contends for one log.
+- **One record store shared by every subject:** less storage, but deleting a subject leaves its records behind.
 - **Storing references to source data instead of the data:** smaller, but a replay fetches new data, so it does not repeat what the app saw.
