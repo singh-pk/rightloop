@@ -53,7 +53,7 @@ Every other doc uses these terms as defined here.
 | Term | Meaning |
 | --- | --- |
 | Question | A named, typed request for a judgment: schema, context, allowed references, validators, and the `call` tools its answerer may use. Its name selects its route. |
-| Answerer | What answers a question: a provider model, the host AI over MCP, a person, a judge or a cache. |
+| Answerer | What answers a question: a provider model, the host AI over MCP, a person, a judge or a cache. It declares its capabilities and reports each answer's usage and cost. |
 | Judge | An answerer that grades another answer against a rubric, for checks and evals. |
 | Host | The person's own AI app, connected over MCP. |
 | Answer | A validated reply to a question, stored with who gave it. |

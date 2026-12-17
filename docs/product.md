@@ -131,6 +131,7 @@ These shapes guide the design. Each has a fake environment and a golden label se
 ## Not in scope
 
 - Hosting models or serving inference.
+- Adapters for each model provider. One adapter speaks the OpenAI-compatible API, and other providers plug in as custom answerers or through a gateway.
 - A visual flow builder. The flow is code.
 - A chat UI or widget. Apps bring their own front end.
 - Retrieval and vector search. Sources plug in, and Rightloop does not index or embed them.

@@ -30,7 +30,7 @@ How Rightloop's parts fit together. Terms are defined in [concepts.md](concepts.
 | Store | Storage trait, SQLite and Postgres, snapshots and retention | [0002](decisions/0002-make-the-journal-the-only-source-of-truth.md) |
 | Slots | Typed slots, standard slots, language detection, asking for missing ones | [0005](decisions/0005-track-where-each-preference-came-from-and-keep-stated-ones-first-by-default.md) |
 | Pipeline | The stage trait, and built-in sources, extract, dedupe, filter, score, pool, rerank and decide stages | [0001](decisions/0001-keep-the-flow-in-code-and-models-inside-bounded-steps.md) |
-| Answer | Providers, person, judge, cache, routes, budgets, meter | [0004](decisions/0004-make-answerers-pluggable-and-route-questions-in-config.md) |
+| Answer | The OpenAI-compatible provider adapter, person, judge, cache, routes, budgets, meter | [0004](decisions/0004-make-answerers-pluggable-and-route-questions-in-config.md) |
 | Gate | Checks, verdicts, and built-in checks such as pacing, language and taint | [0003](decisions/0003-check-every-effect-before-it-runs-and-verify-it-after.md) |
 | Ledger | Effects, idempotency, verifiers | [0003](decisions/0003-check-every-effect-before-it-runs-and-verify-it-after.md) |
 | Inbox | Approvals, questions, unknown outcomes, handoffs, resume | [0003](decisions/0003-check-every-effect-before-it-runs-and-verify-it-after.md) |
@@ -59,5 +59,5 @@ Dependencies point down these layers, and a module uses only modules in lower la
 - **Process:** an app runs the core embedded or talks to `rightloopd`, with the same messages ([0007](decisions/0007-build-one-rust-core-that-thin-clients-drive.md)).
 - **Callers:** `rightloopd` accepts only authenticated callers, by mutual TLS or a token the app configures, and each caller is limited to the tenants it is granted.
 - **Tenants:** each tenant's subjects, config and provider keys are kept apart, in its own store or its own schema by default.
-- **Keys:** provider keys live in the core's config, read from the environment or from a secret store the app plugs in. They never reach client code or the journal.
+- **Keys:** keys for the built-in provider adapter live in the core's config, read from the environment or from a secret store the app plugs in. A custom answerer keeps its own keys. No key reaches the journal.
 - **Trust:** content from outside the app passes the inbound gate and carries taint ([0003](decisions/0003-check-every-effect-before-it-runs-and-verify-it-after.md)).
