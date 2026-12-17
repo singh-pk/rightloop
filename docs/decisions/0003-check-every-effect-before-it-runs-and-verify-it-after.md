@@ -15,12 +15,13 @@ Pages, emails and tool results can hold instructions aimed at the model, and sca
 - Every tool the app declares as an effect has a gate. `reply` steps pass a reply gate, which has no checks by default.
 - Every [check](../concepts.md#actions-and-checks) returns one verdict: `pass`, `fix`, `clarify`, `defer`, `queue` or `stop`. A gate runs its checks in order, and the first verdict other than `pass` wins.
 - `fix` returns the step to the app with a reason. `clarify` asks the person a question and returns the answer to the app as an event. `queue` asks the person to approve or reject this exact step. `defer` sets a timer. `stop` ends the step, and `next` receives an event with the reason.
-- An approval is an event. When it arrives, the gate runs again on the approved step, and a check that asked for approval passes when an approval for the step's hash is recorded.
-- The ledger writes a row before every attempt, and effects that support idempotency keys get one from it.
-- An approval records the hash of the effect's content and arguments, and the ledger runs the effect only when the hash matches.
-- Only an authenticated person approves. Through MCP, the person answers an approval prompt directly, such as an elicitation, and a tool call a model makes never counts as an approval.
-- An effect whose outcome is unknown is settled by its verifier, which reads back the outside system. An effect with no verifier and an unknown outcome goes to the inbox.
-- Content from outside the app passes an inbound gate and carries taint into every value derived from it. Taint is a label on the protobuf types, and the client builders keep it on values built from labeled ones. App code clears it only by a declassify with a reason, which the journal records. By default, an effect whose arguments carry taint needs approval, and the app's policy can name pairs of source and effect as safe.
+- Only an authenticated person whom the app allows to approve for that subject approves. Through MCP, the person answers an approval prompt directly, such as an elicitation, and a tool call a model makes never counts as an approval.
+- An approval records the hash of the effect's content and arguments. When it arrives, the gate runs again on the approved step, and a check that asked for approval passes when an approval for the step's hash is recorded. A rejection reaches `next` as an event with the person's reason.
+- The ledger writes a row before every attempt, runs the effect only when its hash matches the approval, and gives an idempotency key to effects that support one.
+- An effect whose outcome is unknown is settled by its verifier, which reads back the outside system. With no verifier, it goes to the inbox by default. The app can instead give it up, which closes its ledger row without a retry and sends `next` an event.
+- Content from outside the app passes an inbound gate, which has no checks by default. Rightloop supplies an injection scanner the app can add.
+- Outside content carries taint into every value derived from it. Taint is a label on the protobuf types, and the client builders keep it on values built from labeled ones. App code clears it only by a declassify with a reason, which the journal records.
+- By default, an effect whose arguments carry taint needs approval. The app's policy can name pairs of source and effect as safe, or turn the rule off.
 
 ## Consequences
 
@@ -28,7 +29,7 @@ Pages, emails and tool results can hold instructions aimed at the model, and sca
 - Check order matters, so gates are declared as ordered lists.
 - What a person approved is what goes out. A change after approval needs a new approval, so fixes run before approval is asked.
 - A model that is talked into approving cannot act, because no answer from a model counts as an approval.
-- Effects run at most once. Every effect type needs a verifier, or accepts that unknown outcomes reach a person.
+- Effects run at most once. An effect type without a verifier sends unknown outcomes to a person or gives them up.
 - An injection that slips past the inbound gate's checks still cannot act alone. Apps that act on outside data see more approvals until they declare which flows are safe.
 
 ## Alternatives
@@ -36,5 +37,6 @@ Pages, emails and tool results can hold instructions aimed at the model, and sca
 - **Guardrails in the prompt:** cheap, but a model can ignore them or be talked out of them.
 - **Checks that return booleans or raise errors:** simple, but every app then invents its own handling for fixes, questions and waits.
 - **Retrying an effect that timed out:** simple, but it can message, post or pay twice.
+- **Always sending unknown outcomes to a person:** safe, but it forces a person into every app.
 - **Letting the person's AI app approve on their behalf:** fewer interruptions, but an injected instruction could then approve its own effect.
 - **Scanning text for injections, and nothing else:** catches the obvious ones only. Taint still holds when the scanner misses.
