@@ -36,7 +36,7 @@ Every other doc uses these terms as defined here.
 | Term | Meaning |
 | --- | --- |
 | Slot | A typed field about the subject, with its source, confidence, provenance, staleness and policy. A hard slot is a constraint that filters, and a soft slot is a preference that scores. |
-| Standard slot | A slot every subject has and the core uses: language, timezone and locale. |
+| Standard slot | A slot every subject has and the core uses: language, timezone, locale and currency. |
 | Stated slot | A value the person gave. |
 | Inferred slot | A value a model read from what the person shared, such as a resume, before the person confirms it. |
 | Learned slot | A value drawn from the person's signals over time. |
