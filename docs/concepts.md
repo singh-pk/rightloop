@@ -10,21 +10,39 @@ Every other doc uses these terms as defined here.
 | Subject | Whose work this is: a person, account, conversation or tenant. Each subject has its own journal. |
 | Event | Something that happened: a message, answer, approval, tool result, timer or effect outcome. |
 | Journal | The append-only log of a subject's events. Every other record is built from it. |
-| Step | What the app wants next, returned as a value: reply, ask, infer, call, effect, rank, parallel, wait, handoff or done. |
+| Step | What the app wants next, returned as a value. The kinds are listed under [Steps](#steps). |
 | `next` | The app's pure function from state and event to step. |
+| Executor | The part of the core that carries out each step and writes its result back as an event. |
+| Activation | A unit of work the core hands a client: an event for `next`, or one of the app's tools or checks to run. |
 | Job | Timed work that runs on a schedule, outside `next`. |
+
+## Steps
+
+| Step | What it does |
+| --- | --- |
+| `reply` | Sends a message to the person. |
+| `ask` | Asks the person for the slots that are missing. |
+| `infer` | Asks an answerer a question and waits for the checked answer. |
+| `call` | Runs a tool that reads and changes nothing outside the app. |
+| `effect` | Runs an effect through its gate and the ledger. |
+| `rank` | Runs a named pipeline over records. |
+| `parallel` | Runs several steps at once and returns when all finish. |
+| `wait` | Pauses until an event arrives or a time passes. |
+| `handoff` | Gives the conversation to a person until they hand it back. |
+| `done` | Ends the work for this event. |
 
 ## People and preferences
 
 | Term | Meaning |
 | --- | --- |
-| Slot | A typed field about the subject, with its source, confidence, provenance, staleness and policy. |
+| Slot | A typed field about the subject, with its source, confidence, provenance, staleness and policy. A hard slot is a constraint that filters, and a soft slot is a preference that scores. |
 | Stated slot | A value the person gave. |
 | Inferred slot | A value a model read from what the person shared, such as a resume, before the person confirms it. |
 | Learned slot | A value drawn from the person's signals over time. |
 | Default slot | A value the app sets when the person has given none. |
 | Fact | A slot with an id that drafts cite. |
-| Inbox | Items waiting for a person: approvals, questions, escalations and handoffs. |
+| Inbox | Items waiting for a person: approvals, questions and handoffs. |
+| Handoff | A conversation a person has taken over from the app, until they hand it back. |
 
 ## Questions and answers
 
@@ -32,6 +50,7 @@ Every other doc uses these terms as defined here.
 | --- | --- |
 | Question | A typed request for a judgment: schema, context, allowed references, validators and an answerer policy. |
 | Answerer | What answers a question: a provider model, the host AI over MCP, a person, a judge or a cache. |
+| Judge | An answerer that grades another answer against a rubric, for checks and evals. |
 | Host | The person's own AI app, connected over MCP. |
 | Answer | A validated reply to a question, stored with who gave it. |
 
@@ -43,11 +62,9 @@ Every other doc uses these terms as defined here.
 | Record | A typed item extracted from a source. |
 | Untrusted | Content from outside the app. It is guarded on entry and carries taint. |
 | Taint | The mark untrusted content leaves on every value derived from it. |
-| Pipeline | A named chain of stages over records: extract, dedupe, filter, score, pool, rerank, decide. |
+| Pipeline | A named chain of stages over records: extract, dedupe, filter, score, pool, rerank, decide. Score combines features, soft scores from 0 to 1 with explanations, by weights. Decide maps score ranges, called bands, to an outcome: auto, approve, log or drop. |
 | Filter | A hard rule that drops a record and records why. |
-| Feature | A soft score from 0 to 1 with an explanation, combined by weights. |
 | Pool | The top records per group, so one group never buries another. |
-| Band | A score range mapped to an outcome: auto, approve, log or drop. |
 | Decision trace | Every stage's verdict on one record, with the config version that made it. |
 
 ## Actions and checks
@@ -57,7 +74,7 @@ Every other doc uses these terms as defined here.
 | Effect | A change outside the app: a send, post, booking, payment or submission. |
 | Check | A rule that judges an effect or inbound data and returns a verdict. |
 | Gate | An ordered chain of checks. The first verdict other than pass wins. |
-| Verdict | `pass`, `fix`, `ask`, `defer`, `queue` or `stop`. |
+| Verdict | `pass`, `fix`, `clarify`, `defer`, `queue` or `stop`. |
 | Ledger | The record of every effect and its state, written before each attempt. |
 | Verifier | A read-back that settles an effect whose outcome is unknown. |
 | Receipt | What an effect actually sent or submitted. |

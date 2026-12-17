@@ -6,9 +6,9 @@ Checks in agent apps return booleans or raise errors, so the app cannot tell a f
 
 ## Decision
 
-- Every check returns one verdict: `pass`, `fix`, `ask`, `defer`, `queue` or `stop`.
+- Every check returns one verdict: `pass`, `fix`, `clarify`, `defer`, `queue` or `stop`.
 - A [gate](../concepts.md#actions-and-checks) runs its checks in order, and the first verdict other than `pass` wins.
-- `fix` returns the step to the app with a reason, `ask` and `queue` create inbox items, `defer` sets a timer, and `stop` ends the step.
+- `fix` returns the step to the app with a reason, `clarify` and `queue` create inbox items, `defer` sets a timer, and `stop` ends the step.
 
 ## Consequences
 

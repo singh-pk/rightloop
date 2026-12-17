@@ -13,7 +13,7 @@ How Rightloop's parts fit together. Terms are defined in [concepts.md](concepts.
                            ▼                   ▼    │
                          gate ──── pass ──▶ executor ──▶ result
                            │
-              fix · ask · defer · queue · stop
+              fix · clarify · defer · queue · stop
 ```
 
 - **The app** owns `next` and its state. `next` has no I/O ([0002](decisions/0002-keep-next-pure.md)).
@@ -44,7 +44,7 @@ These hold however an app is configured:
 | Answer | Answerer trait, providers, host, person, judge, cache | [0008](decisions/0008-make-answerers-pluggable-and-reach-the-host-through-tool-calls.md) |
 | Gate | Checks, verdicts, built-in checks, taint | [0004](decisions/0004-settle-every-check-with-one-of-six-verdicts.md), [0007](decisions/0007-taint-untrusted-input-and-require-approval-when-it-reaches-an-effect.md) |
 | Ledger | Effects, idempotency, verifiers, receipts | [0005](decisions/0005-bind-approval-to-the-exact-content.md), [0006](decisions/0006-verify-unknown-outcomes-and-never-retry-them-blindly.md) |
-| Inbox | Approvals, questions, escalations, handoffs, resume | [0004](decisions/0004-settle-every-check-with-one-of-six-verdicts.md) |
+| Inbox | Approvals, questions, handoffs, resume | [0004](decisions/0004-settle-every-check-with-one-of-six-verdicts.md) |
 | Learn | Signals, attribution, learners, eval gate, config versions | [0012](decisions/0012-promote-learned-changes-only-through-an-eval-gate.md) |
 | MCP | MCP surface, code mode, importing MCP servers | [0008](decisions/0008-make-answerers-pluggable-and-reach-the-host-through-tool-calls.md) |
 | Telemetry | OpenTelemetry export, "why" views, meter | [0003](decisions/0003-make-the-journal-the-only-source-of-truth.md) |
