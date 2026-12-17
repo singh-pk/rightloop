@@ -34,8 +34,6 @@ These shapes guide the design. Each ships as an example in `examples/` with a fa
 | Events chat | Chat: learn what the person wants, rank events, book and pay after confirmation |
 | Support chat | Chat: follow a procedure per intent, act on orders within policy, hand off to an agent |
 
-Web actions, a browser at a human pace with a guard on page text, is a capability any app plugs in. The job search and social posting examples test it.
-
 ## What it never does
 
 - Let a model choose the next step.
@@ -46,5 +44,8 @@ Web actions, a browser at a human pace with a guard on page text, is a capabilit
 ## Not in scope
 
 - Hosting models or serving inference.
-- A visual flow builder.
-- Licensing, payments, updates and analytics for the products built on it.
+- A visual flow builder. The flow is code.
+- A chat UI or widget. Apps bring their own front end.
+- Retrieval and vector search. Sources plug in, and Rightloop does not index or embed them.
+- Browsers, scrapers and other tools. Apps plug them in as tools or MCP servers.
+- A managed cloud service. Rightloop runs embedded or as a daemon on the app's own infrastructure ([0011](decisions/0011-run-embedded-or-as-a-daemon-on-one-protocol.md)).
