@@ -4,8 +4,7 @@ How apps in other languages use the Rust core. The choice of model is in [0009](
 
 ## How every client works
 
-- **The client drives the loop.** It pulls the next activation from the core, calls the app's `next`, checks and tools in its own language, and hands back the step.
-- **The core never calls client code.** This keeps async runtimes, threads and errors on each side of the boundary apart.
+- **The client drives the loop** ([0009](decisions/0009-build-one-rust-core-and-let-thin-clients-drive-the-loop.md)). It pulls the next activation from the core, calls the app's `next`, checks and tools in its own language, and hands back the step.
 - **Types are generated** from `spec/rightloop.proto` ([0010](decisions/0010-define-every-boundary-type-in-one-protobuf-spec.md)). Hand-written code is limited to idiomatic builders, callback registration and errors.
 - **No logic is duplicated.** Gates, ledger, pipeline, inbox and learning run in the core. A client that grows its own copy of any of them is a bug.
 - **Every client passes the conformance suite** built from `examples/`.

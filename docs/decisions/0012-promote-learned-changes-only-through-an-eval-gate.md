@@ -6,7 +6,7 @@ Corrections from people are the best data an app has, and changes learned from t
 
 ## Decision
 
-- Learners turn [labels](../concepts.md) into proposals: new thresholds, weights, rules or prompts.
+- Learners turn [labels](../concepts.md#learning) into proposals: new thresholds, weights, rules or prompts.
 - A proposal is promoted only after a replay of labeled decisions shows it does not do worse.
 - Promotion is set per app to off, suggest or auto, and every promoted change is a new config version.
 

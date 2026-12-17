@@ -20,7 +20,9 @@ Every other doc uses these terms as defined here.
 | --- | --- |
 | Slot | A typed field about the subject, with its source, confidence, provenance, staleness and policy. |
 | Stated slot | A value the person gave. |
-| Learned slot | A value inferred from the person's signals. It is soft and never overrides a stated hard constraint. |
+| Inferred slot | A value a model read from what the person shared, such as a resume, before the person confirms it. |
+| Learned slot | A value drawn from the person's signals over time. |
+| Default slot | A value the app sets when the person has given none. |
 | Fact | A slot with an id that drafts cite. |
 | Inbox | Items waiting for a person: approvals, questions, escalations and handoffs. |
 

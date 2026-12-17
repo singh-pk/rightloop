@@ -33,13 +33,14 @@ These shapes guide the design, ship as examples, and form the test suite.
 | Health Q&A | Chat: answer from a medical corpus with a citation for every claim, hand red flags to a doctor |
 | Events chat | Chat: learn what the person wants, rank events, book and pay after confirmation |
 | Support chat | Chat: follow a procedure per intent, act on orders within policy, hand off to an agent |
-| Web actions | A capability any app plugs in: a browser at a human pace, with a guard on page text |
+
+Web actions, a browser at a human pace with a guard on page text, is a capability any app plugs in. The job search and social posting examples test it.
 
 ## What it never does
 
 - Let a model choose the next step.
-- Run an effect that has not passed its checks ([0005](decisions/0005-bind-approval-to-the-exact-content.md)).
-- Retry an effect whose outcome is unknown without checking first ([0006](decisions/0006-verify-unknown-outcomes-and-never-retry-them-blindly.md)).
+- Run an effect that has not passed its checks ([invariants](architecture.md#invariants)).
+- Retry an effect whose outcome is unknown without checking first ([invariants](architecture.md#invariants)).
 - Let a learned preference override one the person stated ([0013](decisions/0013-keep-stated-and-learned-preferences-apart.md)).
 
 ## Not in scope

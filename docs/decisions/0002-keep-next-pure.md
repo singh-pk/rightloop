@@ -8,7 +8,7 @@ Graph builders and model-driven loops both mix the two.
 ## Decision
 
 - The app supplies `next(state, event) -> step`, a pure function.
-- Every outside interaction is a [step](../concepts.md) value the executor carries out and reports back as an event.
+- Every outside interaction is a [step](../concepts.md#flow) value the executor carries out and reports back as an event.
 - Timed work is a job outside `next`, and its results also arrive as events.
 
 ## Consequences

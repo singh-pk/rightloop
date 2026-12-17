@@ -7,9 +7,9 @@ A person who said "no night shifts" should never get one because they clicked a 
 
 ## Decision
 
-- Every [slot](../concepts.md) records its source: stated, inferred, learned or default.
-- Learned values are soft and never override a stated hard constraint.
-- A learned value that conflicts with a stated one becomes a question for the person.
+- Every [slot](../concepts.md#people-and-preferences) records its source: stated, inferred, learned or default.
+- Inferred, learned and default values are soft and never override a stated hard constraint.
+- An inferred or learned value that conflicts with a stated one becomes a question for the person.
 
 ## Consequences
 

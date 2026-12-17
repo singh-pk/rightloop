@@ -19,18 +19,19 @@ How Rightloop's parts fit together. Terms are defined in [concepts.md](concepts.
 - **The app** owns `next` and its state. `next` has no I/O ([0002](decisions/0002-keep-next-pure.md)).
 - **The journal** is the only source of truth ([0003](decisions/0003-make-the-journal-the-only-source-of-truth.md)).
 - **The gate** settles every effect and every inbound item ([0004](decisions/0004-settle-every-check-with-one-of-six-verdicts.md)).
-- **The executor** runs tools, answerers, pipelines, the inbox and timers, and writes each result back as an event.
+- **The executor** runs answerers, pipelines, the inbox, timers and the ledger around every effect, and writes each result back as an event.
+- **The client** runs the app's own tools and checks in the app's language and hands back their results ([0009](decisions/0009-build-one-rust-core-and-let-thin-clients-drive-the-loop.md)).
 
 ## Invariants
 
 These hold however an app is configured:
 
-1. No effect runs without passing its gate and getting a ledger row first.
+1. No effect runs without passing its gate and getting a ledger row first ([0004](decisions/0004-settle-every-check-with-one-of-six-verdicts.md), [0006](decisions/0006-verify-unknown-outcomes-and-never-retry-them-blindly.md)).
 2. An approval covers only the exact content approved ([0005](decisions/0005-bind-approval-to-the-exact-content.md)).
 3. An effect with an unknown outcome is verified before anything else happens to it ([0006](decisions/0006-verify-unknown-outcomes-and-never-retry-them-blindly.md)).
 4. Untrusted input is guarded and tainted, and taint in an effect's arguments requires approval ([0007](decisions/0007-taint-untrusted-input-and-require-approval-when-it-reaches-an-effect.md)).
-5. A model answer reaches state only after its schema, references and validators pass.
-6. Every decision and answer records its answerer, config version and inputs hash.
+5. A model answer reaches state only after its schema, references and validators pass ([0001](decisions/0001-let-code-decide-and-models-answer-typed-questions.md)).
+6. Every decision and answer records its answerer, config version and inputs hash ([0003](decisions/0003-make-the-journal-the-only-source-of-truth.md)).
 
 ## Modules
 
@@ -55,8 +56,8 @@ Each module is a crate named `rightloop-<module>`, with a trait and a default im
 ## Boundaries
 
 - Every type that crosses a language or process boundary is defined in `spec/rightloop.proto` ([0010](decisions/0010-define-every-boundary-type-in-one-protobuf-spec.md)).
-- Clients drive the loop from their language and the core never calls into them ([0009](decisions/0009-build-one-rust-core-and-let-thin-clients-drive-the-loop.md)). Client design is in [clients.md](clients.md).
-- Examples in `examples/`, one per use case in [product.md](product.md), each with a fake environment and a golden label set, form the conformance suite.
+- How clients drive the loop is in [clients.md](clients.md).
+- Examples in `examples/`, one per use case in [product.md](product.md#use-cases), each with a fake environment and a golden label set, form the conformance suite.
 
 ## One booking, end to end
 
