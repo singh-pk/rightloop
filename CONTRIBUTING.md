@@ -14,4 +14,4 @@
 
 ## License
 
-By contributing, you agree that your contribution is licensed under [MIT](LICENSE-MIT) or [Apache 2.0](LICENSE-APACHE), as described in [0015](docs/decisions/0015-license-under-mit-or-apache-2-0.md).
+By contributing, you agree that your contribution is licensed under [MIT](LICENSE-MIT) or [Apache 2.0](LICENSE-APACHE), as described in [0008](docs/decisions/0008-license-under-mit-or-apache-2-0.md).

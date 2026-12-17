@@ -1,12 +1,12 @@
 # Clients
 
-How apps in other languages use the Rust core. The choice of model is in [0009](decisions/0009-build-one-rust-core-and-let-thin-clients-drive-the-loop.md), and the first languages are in [0014](decisions/0014-write-clients-for-python-typescript-and-go-first.md).
+How apps in other languages use the Rust core. Why it works this way, and the first languages, are in [0007](decisions/0007-build-one-rust-core-that-thin-clients-drive.md).
 
 ## How every client works
 
-- **The client drives the loop** ([0009](decisions/0009-build-one-rust-core-and-let-thin-clients-drive-the-loop.md)). It pulls the next activation from the core, runs the app's code for it in its own language, and hands back the step or the result.
+- **The client drives the loop** ([0007](decisions/0007-build-one-rust-core-that-thin-clients-drive.md)). It pulls the next activation from the core, runs the app's code for it in its own language, and hands back the step or the result.
 - **Activations for one subject run one at a time, in order.** A client runs workers that pull activations up to a concurrency limit, so different subjects run in parallel and no two events for one subject ever see the same state.
-- **Types are generated** from `spec/rightloop.proto` ([0010](decisions/0010-define-every-boundary-type-in-one-protobuf-spec.md)). Hand-written code is limited to idiomatic builders, hook registration and errors.
+- **Types are generated** from `spec/rightloop.proto` ([0007](decisions/0007-build-one-rust-core-that-thin-clients-drive.md)). Hand-written code is limited to idiomatic builders, hook registration and errors.
 - **No logic is duplicated.** Slots, language detection, routing, provider calls, gates, the ledger, pipelines, the inbox and learning run in the core. A client that grows its own copy of any of them is a bug.
 - **Every client passes the conformance suite** built from `examples/`.
 
@@ -74,4 +74,4 @@ Each client has its own README, its own tests and its own tasks in `mise.toml`, 
 
 ## Other languages
 
-Other languages connect to `rightloopd` over gRPC with types generated from the same spec ([0011](decisions/0011-run-embedded-or-as-a-daemon-on-one-protocol.md)). A native binding is added for a language only when the daemon is a real limit for its users.
+Other languages connect to `rightloopd` over gRPC with types generated from the same spec ([0007](decisions/0007-build-one-rust-core-that-thin-clients-drive.md)). A native binding is added for a language only when the daemon is a real limit for its users.

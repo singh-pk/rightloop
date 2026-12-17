@@ -4,7 +4,12 @@ use crate::file::File;
 use crate::violation::Violation;
 
 const FOLDER: &str = "docs/decisions";
-const SECTIONS: [&str; 3] = ["## Context", "## Decision", "## Consequences"];
+const SECTIONS: [&str; 4] = [
+    "## Context",
+    "## Decision",
+    "## Consequences",
+    "## Alternatives",
+];
 
 pub(super) fn check(file: &File) -> Vec<Violation> {
     let Some(stem) = decision_stem(&file.path) else {
@@ -69,7 +74,8 @@ mod tests {
 
     use super::*;
 
-    const VALID: &str = "# 0001. Choose, well\n\n## Context\n\n## Decision\n\n## Consequences\n";
+    const VALID: &str =
+        "# 0001. Choose, well\n\n## Context\n\n## Decision\n\n## Consequences\n\n## Alternatives\n";
 
     fn decision(name: &str, text: &str) -> File {
         File::new(PathBuf::from(FOLDER).join(name), text.to_owned()).unwrap()
@@ -89,6 +95,13 @@ mod tests {
     #[test]
     fn rejects_missing_or_extra_sections() {
         let text = "# 0001. Choose well\n\n## Context\n\n## Options\n\n## Decision\n";
+
+        assert_eq!(check(&decision("0001-choose-well.md", text)).len(), 1);
+    }
+
+    #[test]
+    fn rejects_a_decision_without_alternatives() {
+        let text = "# 0001. Choose well\n\n## Context\n\n## Decision\n\n## Consequences\n";
 
         assert_eq!(check(&decision("0001-choose-well.md", text)).len(), 1);
     }

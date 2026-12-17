@@ -6,7 +6,8 @@ Each file records one decision that shapes Rightloop: what was chosen and why.
 
 - File name: `NNNN-the-choice-made.md`, numbered in order. A number is never reused.
 - Title: `# NNNN. The choice made`.
-- Sections, in order: `## Context`, `## Decision`, `## Consequences`.
+- Sections, in order: `## Context`, `## Decision`, `## Consequences`, `## Alternatives`.
+- A decision records a choice someone could reasonably argue against, and Alternatives says what was rejected and why.
 - One decision per file. Link to other decisions instead of restating them.
 
 ## Changing a decision

@@ -1,10 +1,8 @@
-# 0015. License under MIT or Apache 2.0
+# 0008. License under MIT or Apache 2.0
 
 ## Context
 
 Rightloop is open source and meant to be embedded in commercial and open apps alike.
-MIT carries no patent grant, which some company legal reviews require.
-Apache 2.0 carries one but is incompatible with GPLv2.
 
 ## Decision
 
@@ -17,3 +15,9 @@ Apache 2.0 carries one but is incompatible with GPLv2.
 - Anyone can use, change and ship Rightloop with the license notice.
 - Users who need a patent grant take Apache 2.0, and GPLv2 projects take MIT.
 - Changing the license needs the agreement of every contributor.
+
+## Alternatives
+
+- **MIT alone:** the shortest license, but it carries no patent grant, which some company legal reviews require.
+- **Apache 2.0 alone:** carries a patent grant, but is incompatible with GPLv2.
+- **A copyleft or source-available license:** guards against closed forks and hosted resale, but keeps many companies from embedding the core.

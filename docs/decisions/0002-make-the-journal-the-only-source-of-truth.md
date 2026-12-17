@@ -1,4 +1,4 @@
-# 0003. Make the journal the only source of truth
+# 0002. Make the journal the only source of truth
 
 ## Context
 
@@ -7,7 +7,7 @@ Evals, learning and audits all need to know exactly what was known when a decisi
 
 ## Decision
 
-- Each subject has an append-only journal of events.
+- Each [subject](../concepts.md#flow) has an append-only journal of events.
 - State, the ledger, the inbox, decision traces and telemetry are all built from the journal.
 - Storage sits behind a trait, with SQLite and Postgres as the defaults.
 
@@ -16,3 +16,8 @@ Evals, learning and audits all need to know exactly what was known when a decisi
 - Replay, audit and eval read the same records the app ran on.
 - Views can be rebuilt or added at any time.
 - Journals grow without bound, so snapshots and retention rules are part of the store.
+
+## Alternatives
+
+- **Separate tables for state, approvals, sends and traces:** familiar, but they drift apart, and nothing records what was known at decision time.
+- **Storing only the latest state:** smaller, but it loses the history that replay, learning and audits need.

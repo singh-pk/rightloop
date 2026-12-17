@@ -6,7 +6,7 @@ Rightloop is an open-source core for AI apps that act on outside data. Code deci
 
 - **Builders:** teams writing chat apps, assistants and background agents that read outside data and take actions for people.
 - **Languages:** Rust directly, and Python, TypeScript and Go through thin clients ([clients.md](clients.md)).
-- **Models:** any provider over an API, the person's own AI app over MCP, or a person ([0008](decisions/0008-make-answerers-pluggable-and-reach-the-host-through-tool-calls.md)).
+- **Models:** any provider over an API, the person's own AI app over MCP, or a person ([0004](decisions/0004-make-answerers-pluggable-and-route-questions-in-config.md)).
 
 ## The problem
 
@@ -18,9 +18,9 @@ Few of these apps learn from the corrections people make, so the same mistakes r
 
 1. **Runs the app's flow as code.** The app returns the next step from its state, and Rightloop carries it out ([0001](decisions/0001-let-code-decide-and-models-answer-typed-questions.md)).
 2. **Asks models narrow questions.** Every model call has a schema, and code checks each answer before it counts.
-3. **Checks every action.** Effects pass an ordered chain of checks and a ledger before they run ([0004](decisions/0004-settle-every-check-with-one-of-six-verdicts.md)).
+3. **Checks every action.** Effects pass an ordered chain of checks and a ledger before they run ([0003](decisions/0003-check-every-effect-before-it-runs-and-verify-it-after.md)).
 4. **Keeps people in charge.** One [inbox](concepts.md#people-and-preferences) holds approvals, questions only a person can answer, and handoffs.
-5. **Learns from corrections.** Approvals, edits and labels tune thresholds, weights and prompts, behind an eval gate ([0012](decisions/0012-promote-learned-changes-only-through-an-eval-gate.md)).
+5. **Learns from corrections.** Approvals, edits and labels tune thresholds, weights and prompts, behind an eval gate ([0006](decisions/0006-promote-learned-changes-only-through-an-eval-gate.md)).
 
 ## Use cases
 
@@ -39,7 +39,7 @@ These shapes guide the design. Each ships as an example in `examples/` with a fa
 - Let a model choose the next step.
 - Run an effect that has not passed its checks ([invariants](architecture.md#invariants)).
 - Retry an effect whose outcome is unknown without checking first ([invariants](architecture.md#invariants)).
-- Let an inferred or learned preference override one the person stated ([0013](decisions/0013-keep-stated-and-learned-preferences-apart.md)).
+- Let an inferred or learned preference override one the person stated ([0005](decisions/0005-keep-what-people-state-above-what-is-inferred-or-learned.md)).
 
 ## Not in scope
 
@@ -48,4 +48,4 @@ These shapes guide the design. Each ships as an example in `examples/` with a fa
 - A chat UI or widget. Apps bring their own front end.
 - Retrieval and vector search. Sources plug in, and Rightloop does not index or embed them.
 - Browsers, scrapers and other tools. Apps plug them in as tools or MCP servers.
-- A managed cloud service. Rightloop runs embedded or as a daemon on the app's own infrastructure ([0011](decisions/0011-run-embedded-or-as-a-daemon-on-one-protocol.md)).
+- A managed cloud service. Rightloop runs embedded or as a daemon on the app's own infrastructure ([0007](decisions/0007-build-one-rust-core-that-thin-clients-drive.md)).

@@ -50,7 +50,7 @@ Every other doc uses these terms as defined here.
 
 | Term | Meaning |
 | --- | --- |
-| Question | A named, typed request for a judgment: schema, context, allowed references and validators. Its name selects its route. |
+| Question | A named, typed request for a judgment: schema, context, allowed references, validators, and the `call` tools its answerer may use. Its name selects its route. |
 | Answerer | What answers a question: a provider model, the host AI over MCP, a person, a judge or a cache. |
 | Judge | An answerer that grades another answer against a rubric, for checks and evals. |
 | Host | The person's own AI app, connected over MCP. |
@@ -79,6 +79,7 @@ Every other doc uses these terms as defined here.
 | Effect | A change outside the app: a send, post, booking, payment or submission. |
 | Check | A rule that judges an effect or inbound data and returns a verdict. |
 | Gate | An ordered chain of checks. The first verdict other than pass wins. |
+| Pacing | A built-in check that holds effects to rate limits and allowed windows in the subject's timezone. |
 | Verdict | `pass`, `fix`, `clarify`, `defer`, `queue` or `stop`. |
 | Ledger | The record of every effect and its state, written before each attempt. |
 | Verifier | A read-back that settles an effect whose outcome is unknown. |

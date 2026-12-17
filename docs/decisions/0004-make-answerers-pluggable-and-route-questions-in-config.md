@@ -1,0 +1,29 @@
+# 0004. Make answerers pluggable and route questions in config
+
+## Context
+
+Some apps pay for their own model calls, some run inside a person's own AI app, and some questions only a person can answer.
+Apps need a cheap model for extraction, a strong one for judgment, and a person when models are unsure.
+MCP sampling, the protocol's way for a server to ask the host's model, is deprecated in the [2026-07-28 specification](https://modelcontextprotocol.io/specification/2026-07-28/changelog).
+Its multi round-trip requests carry only sampling and elicitation, so they give no other path to the host's model.
+
+## Decision
+
+- An [answerer](../concepts.md#questions-and-answers) trait answers questions. Built-ins are provider, host, person, judge and cache. Every answer is validated the same way, whoever gave it.
+- The host answerer returns the question as a tool result with its schema, and the host's next tool call carries the answer.
+- Code names the question, and a route in config lists the answerers to try in order. When one fails, times out or would exceed its budget, the next one answers.
+- Routes and budgets are set per app, per tenant and per subject, and the narrowest scope wins.
+- Providers declare their capabilities: structured output, context size and cost. A route that gives a question an answerer without a capability it needs fails when config loads.
+- Budgets cap the cost and time of each question, and the meter counts calls and spend per subject and per app.
+
+## Consequences
+
+- One app runs on a small model, a large model, a local model, the host or people, without a code change. Tenants can bring their own keys and models.
+- Host answers arrive one round trip later, so the host suits interactive use better than bulk ranking.
+- An answer a person gives becomes a label, and the model's answer to the same question becomes a prediction to compare.
+
+## Alternatives
+
+- **Model names in code:** simple, but it ties the flow to one setup and leaves the choice of model untested.
+- **MCP sampling for the host:** the protocol's own path, and deprecated.
+- **A gateway over model providers:** covers providers, but not the host or a person.
