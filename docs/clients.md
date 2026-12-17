@@ -4,15 +4,36 @@ How apps in other languages use the Rust core. The choice of model is in [0009](
 
 ## How every client works
 
-- **The client drives the loop** ([0009](decisions/0009-build-one-rust-core-and-let-thin-clients-drive-the-loop.md)). It pulls the next activation from the core, calls the app's `next`, checks and tools in its own language, and hands back the step.
-- **Types are generated** from `spec/rightloop.proto` ([0010](decisions/0010-define-every-boundary-type-in-one-protobuf-spec.md)). Hand-written code is limited to idiomatic builders, callback registration and errors.
-- **No logic is duplicated.** Gates, ledger, pipeline, inbox and learning run in the core. A client that grows its own copy of any of them is a bug.
+- **The client drives the loop** ([0009](decisions/0009-build-one-rust-core-and-let-thin-clients-drive-the-loop.md)). It pulls the next activation from the core, runs the app's code for it in its own language, and hands back the step or the result.
+- **Activations for one subject run one at a time, in order.** A client runs workers that pull activations up to a concurrency limit, so different subjects run in parallel and no two events for one subject ever see the same state.
+- **Types are generated** from `spec/rightloop.proto` ([0010](decisions/0010-define-every-boundary-type-in-one-protobuf-spec.md)). Hand-written code is limited to idiomatic builders, hook registration and errors.
+- **No logic is duplicated.** Slots, language detection, routing, provider calls, gates, the ledger, pipelines, the inbox and learning run in the core. A client that grows its own copy of any of them is a bug.
 - **Every client passes the conformance suite** built from `examples/`.
+
+## Hooks
+
+The app registers these in its own language, and each reaches the client as an activation:
+
+| Hook | What the app supplies |
+| --- | --- |
+| `next` | The flow: the next step from state and event. |
+| Tool | A call to the app's own APIs, for `call` and `effect` steps. |
+| Check | A rule that returns a verdict, such as "this event is still available". |
+| Verifier | A read-back of the app's outside system that settles an unknown outcome. |
+| Source | Records from the app's own catalogs and feeds. |
+| Answerer | A custom answerer, such as a company's internal model. |
+
+## Versions
+
+- The spec has a versioned package, such as `rightloop.v1`. A breaking change starts a new version.
+- Clients release in step with the core, with the same version number.
+- `rightloopd` serves every spec version it supports, so apps on an older client keep working against a newer daemon.
 
 ## Layout
 
 | Path | Holds |
 | --- | --- |
+| `crates/rightloop` | The Rust crate `rightloop`, which re-exports the module crates |
 | `clients/python` | The Python package `rightloop` |
 | `clients/typescript` | The npm package `rightloop` |
 | `clients/go` | The Go module `github.com/singh-pk/rightloop/clients/go` |
@@ -21,19 +42,26 @@ How apps in other languages use the Rust core. The choice of model is in [0009](
 
 Each client has its own README, its own tests and its own tasks in `mise.toml`, and its tools join `mise.toml` with its code.
 
+## Rust
+
+- **Binding:** none. Rust apps depend on the `rightloop` crate and implement the hook traits directly.
+- **Shape:** the module crates from [architecture.md](architecture.md#modules), each usable alone.
+- **Tests:** Rust apps pass the same conformance suite as every client.
+
 ## Python
 
 - **Binding:** PyO3, built with maturin.
-- **Package:** `rightloop` on PyPI, with wheels for macOS, Linux and Windows on x86-64 and ARM, one per platform built against the stable ABI.
+- **Package:** `rightloop` on PyPI, with wheels for macOS, Linux and Windows on x86-64 and ARM. One wheel per platform is built against the stable ABI, and free-threaded Python, which the stable ABI does not cover, gets wheels of its own.
 - **Shape:** typed classes for every boundary type, async support through `asyncio`, and Pydantic models accepted wherever a schema is expected.
 - **Tools:** uv for environments and builds, ruff for linting and formatting, pytest for tests.
 
 ## TypeScript
 
-- **Binding:** napi-rs, with a WASM build for browsers and edge runtimes.
+- **Binding:** napi-rs, for Node.js, Bun and Deno.
 - **Package:** `rightloop` on npm, with one prebuilt native package per platform pulled in as optional dependencies.
 - **Shape:** generated types, promises for every asynchronous call, and Zod or JSON Schema accepted wherever a schema is expected.
 - **Tools:** pnpm for packages, Biome for linting and formatting, Vitest for tests.
+- **Browsers and edge runtimes:** they call `rightloopd` over HTTP. The core never runs in a browser, where its provider keys would be exposed.
 
 ## Go
 

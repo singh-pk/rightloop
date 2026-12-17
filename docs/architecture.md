@@ -20,7 +20,7 @@ How Rightloop's parts fit together. Terms are defined in [concepts.md](concepts.
 - **The journal** is the only source of truth ([0003](decisions/0003-make-the-journal-the-only-source-of-truth.md)).
 - **The gate** settles every effect and every inbound item ([0004](decisions/0004-settle-every-check-with-one-of-six-verdicts.md)).
 - **The executor** runs answerers, pipelines, timers and the ledger around every effect, puts items in the inbox, and writes each result back as an event.
-- **The client** receives the app's own tools and checks as activations, runs them in the app's language and hands back their results ([0009](decisions/0009-build-one-rust-core-and-let-thin-clients-drive-the-loop.md)).
+- **The client** receives the app's hooks as activations, runs them in the app's language and hands back their results ([0009](decisions/0009-build-one-rust-core-and-let-thin-clients-drive-the-loop.md)).
 
 ## Invariants
 

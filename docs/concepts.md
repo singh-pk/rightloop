@@ -13,7 +13,8 @@ Every other doc uses these terms as defined here.
 | Step | What the app wants next, returned as a value. The kinds are listed under [Steps](#steps). |
 | `next` | The app's pure function from state and event to step. |
 | Executor | The part of the core that carries out each step and writes its result back as an event. |
-| Activation | A unit of work the core hands a client: an event for `next`, or one of the app's tools or checks to run. |
+| Hook | App code the core runs through its client: `next`, a tool, check, verifier, source or answerer. |
+| Activation | A unit of work the core hands a client: an event for `next`, or another hook to run. |
 | Job | Timed work that runs on a schedule, outside `next`. |
 
 ## Steps
