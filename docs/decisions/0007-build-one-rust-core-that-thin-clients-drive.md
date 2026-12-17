@@ -24,6 +24,8 @@ Each native client costs build, release and test work on every platform.
 - An app moves between embedded and daemon without changing its flow, and any language with gRPC can use the daemon.
 - The C ABI stays small, because every message is protobuf bytes, and any later binding reuses it.
 - Native builds for each platform are part of every client release.
+- Every hook call crosses the boundary as protobuf bytes, and through the daemon as a network round trip too. Built-in stages and checks run in the core without crossing.
+- A slow hook holds up later events for its subject, while other subjects keep running.
 
 ## Alternatives
 
