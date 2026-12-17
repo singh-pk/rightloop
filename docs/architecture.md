@@ -61,3 +61,18 @@ Dependencies point down these layers, and a module uses only modules in lower la
 - **Tenants:** each tenant's subjects, config and provider keys are kept apart, in its own store or its own schema by default.
 - **Keys:** keys for the built-in provider adapter live in the core's config, read from the environment or from a secret store the app plugs in. A custom answerer keeps its own keys. No key reaches the journal.
 - **Trust:** content from outside the app passes the inbound gate and carries taint ([0003](decisions/0003-check-every-effect-before-it-runs-and-verify-it-after.md)).
+
+## Scaling
+
+Subjects are independent, so they run in parallel across workers and servers, and only one subject's own events wait for each other.
+
+```text
+ server 1 ──┐                        ┌── append(subject A, expects 41) ✓ becomes 42
+ server 2 ──┼── lease, pull work ────┤
+ server 3 ──┘          store         └── append(subject A, expects 41) ✗ conflict, retry
+```
+
+- **Store:** SQLite suits one server. Servers that share work share a Postgres store, and leases and checked appends keep each subject in order ([0002](decisions/0002-make-the-journal-the-only-source-of-truth.md)).
+- **Grain:** a subject is the smallest unit that needs its events in order, such as one conversation, ticket or applicant. A subject as wide as a whole company puts all its work in one line.
+- **Costs:** model calls dominate, and answerer limits, budgets and the cache keep them in bounds ([0004](decisions/0004-make-answerers-pluggable-and-route-questions-in-config.md)). Ranking runs over the records a source returns, so large catalogs are narrowed by the source first.
+- **Load:** each subject's queue is bounded, and a full queue is an error the app handles ([0007](decisions/0007-build-one-rust-core-that-thin-clients-drive.md)).
