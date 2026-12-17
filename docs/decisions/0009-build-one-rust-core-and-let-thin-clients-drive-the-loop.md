@@ -9,7 +9,7 @@ Porting gates, ledger, pipeline and learning to each language would make them dr
 
 - The core is Rust.
 - Clients pull activations from the core, run the app's code, and hand back steps. The core never calls client code.
-- Clients hold no logic beyond types, builders and callback registration ([clients.md](../clients.md)).
+- Clients hold no logic beyond types, builders and callback registration.
 
 ## Consequences
 

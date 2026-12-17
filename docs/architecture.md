@@ -56,8 +56,6 @@ Each module is a crate named `rightloop-<module>`, with a trait and a default im
 ## Boundaries
 
 - Every type that crosses a language or process boundary is defined in `spec/rightloop.proto` ([0010](decisions/0010-define-every-boundary-type-in-one-protobuf-spec.md)).
-- How clients drive the loop is in [clients.md](clients.md).
-- Examples in `examples/`, one per use case in [product.md](product.md#use-cases), each with a fake environment and a golden label set, form the conformance suite.
 
 ## One booking, end to end
 

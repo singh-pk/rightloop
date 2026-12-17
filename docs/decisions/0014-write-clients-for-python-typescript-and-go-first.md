@@ -7,7 +7,7 @@ Each client costs build, release and test work on every platform.
 
 ## Decision
 
-- The first clients are Python, TypeScript and Go ([clients.md](../clients.md)).
+- The first clients are Python, TypeScript and Go.
 - Python and TypeScript bind to the core through their native extension tools.
 - Go binds through cgo to a C ABI that passes protobuf bytes ([0010](0010-define-every-boundary-type-in-one-protobuf-spec.md)).
 - Other languages use the daemon ([0011](0011-run-embedded-or-as-a-daemon-on-one-protocol.md)).

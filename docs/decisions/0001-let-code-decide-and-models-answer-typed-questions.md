@@ -8,7 +8,7 @@ Models are needed for judgment: fit, tone, intent, extraction and drafting.
 
 ## Decision
 
-- The app's flow is code. It returns the next step from its state ([0002](0002-keep-next-pure.md)).
+- The app's flow is code. It returns the next step from its state.
 - A model is asked a [question](../concepts.md#questions-and-answers) with a schema, the context it needs, the references it may cite, and validators.
 - Code checks each answer and combines answers with its own scores into decisions.
 

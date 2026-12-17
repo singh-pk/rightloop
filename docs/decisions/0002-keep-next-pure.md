@@ -13,6 +13,6 @@ Graph builders and model-driven loops both mix the two.
 
 ## Consequences
 
-- Any run can be replayed from its journal and checked against new code ([0003](0003-make-the-journal-the-only-source-of-truth.md)).
+- Any run can be replayed from its [journal](../concepts.md#flow) and checked against new code.
 - Waiting for a person for days costs nothing: the subject has no running process.
 - Flows that read like scripts are written as small state machines, and the clients offer builders to keep that short.

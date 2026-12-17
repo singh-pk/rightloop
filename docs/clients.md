@@ -17,7 +17,7 @@ How apps in other languages use the Rust core. The choice of model is in [0009](
 | `clients/typescript` | The npm package `rightloop` |
 | `clients/go` | The Go module `github.com/singh-pk/rightloop/clients/go` |
 | `crates/rightloop-ffi` | The C ABI the Go client binds to |
-| `clients/<language>/examples` | The use cases from [product.md](product.md) written in that language |
+| `clients/<language>/examples` | The use cases written in that language |
 
 Each client has its own README, its own tests and its own tasks in `mise.toml`, and its tools join `mise.toml` with its code.
 

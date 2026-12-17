@@ -24,7 +24,7 @@ Few of these apps learn from the corrections people make, so the same mistakes r
 
 ## Use cases
 
-These shapes guide the design, ship as examples, and form the test suite.
+These shapes guide the design. Each ships as an example in `examples/` with a fake environment and a golden label set, and together they form the conformance suite.
 
 | Use case | Shape |
 | --- | --- |
