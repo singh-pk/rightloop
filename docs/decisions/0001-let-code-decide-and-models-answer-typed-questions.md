@@ -9,9 +9,9 @@ Models are needed for judgment and language: fit, tone, intent, extraction and d
 ## Decision
 
 - The app's flow is code: a pure function `next(state, event) -> step` with no I/O. Every outside interaction is a [step](../concepts.md#steps) that the runtime carries out and reports back as an event.
-- Timed work is a job outside `next`, and its results also arrive as events.
 - A model is only ever asked a [question](../concepts.md#questions-and-answers), and code checks each answer before it counts. A draft is an answer too: its text and the ids of the facts it cites.
-- A question may list `call` tools its answerer can use to look things up. Models never run effects or choose the next step.
+- A question may list `call` tools its answerer can use to look things up. Each lookup is recorded as an event, and its result is outside content and carries taint. Models never run effects or choose the next step.
+- The app declares each tool's kind, and a tool that changes anything outside the app is declared as an effect. The test harness and the conformance suite flag a `call` tool that writes.
 
 ## Consequences
 
@@ -23,5 +23,6 @@ Models are needed for judgment and language: fit, tone, intent, extraction and d
 ## Alternatives
 
 - **A model-driven agent loop**, where the model picks tools and steps: flexible, but hard to test, and every safeguard becomes a prompt the model may ignore.
+- **Durable workflows**, step-by-step code that an engine replays after a crash: it reads more naturally than a state machine, but replay breaks when the code is not deterministic, changing code while runs are in flight needs careful versioning, and the state is hidden in the call stack. A pure `next` keeps the state explicit, so it can be inspected, tested and learned from.
 - **A graph of nodes and edges**: the flow is visible, but nodes do I/O, so runs cannot be replayed or resumed exactly, and logic moves into edge conditions instead of plain code.
 - **Models that never call tools**: fully predictable, but every lookup in a chat answer costs a round trip through `next`. `call` tools change nothing outside the app, so allowing them keeps every safeguard.
