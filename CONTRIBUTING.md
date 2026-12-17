@@ -11,6 +11,7 @@
 1. Run `mise run setup` once.
 2. Follow the rules in [AGENTS.md](AGENTS.md).
 3. Run `mise run ci` before opening a pull request. The same check runs on the pull request.
+4. Every change reaches `main` through a pull request that passes CI, merged as one squashed commit. The rules are in `.github/settings`.
 
 ## License
 

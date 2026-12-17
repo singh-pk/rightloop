@@ -53,4 +53,5 @@ That context belongs in commit messages and issues.
 | Spelling | `typos` |
 | Secrets | `gitleaks` |
 | Every rule above, on every pull request | `.github/workflows/ci.yml` |
+| Changes reach `main` only by pull request with CI passing, and release tags never move | `.github/settings`, applied by `mise run github` |
 | Duplicated facts in prose, names, blank lines, one-way dependencies | Review |
