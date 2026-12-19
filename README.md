@@ -2,7 +2,7 @@
 
 An open-source library for AI apps that act on outside data.
 
-Status: design. There is no release, and the only code is the repo tooling in `xtask`. The [docs](docs/README.md) describe the system as designed.
+Status: design. There is no release. The code is the journal in `crates` and the repo tooling in `xtask`. The [docs](docs/README.md) describe the system as designed.
 
 ## Setup
 
@@ -23,6 +23,7 @@ The pre-commit hook checks formatting, and CI runs `mise run ci` on every pull r
 
 | Path | Holds |
 | --- | --- |
+| `crates` | The Rust crates, one per module from [docs/architecture.md](docs/architecture.md#modules) |
 | `docs` | The design, listed in reading order in [docs/README.md](docs/README.md) |
 | `xtask` | Repo rules that the linters cannot express |
 
