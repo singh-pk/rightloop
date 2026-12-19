@@ -39,18 +39,26 @@ run = [
 ]
 
 [tasks.test]
-description = "Run tests with the coverage floor"
-run = "cargo llvm-cov nextest --workspace --locked --fail-under-lines 90"
+description = "Run tests with the coverage floor, then the examples in docs"
+run = [
+  "cargo llvm-cov nextest --workspace --locked --fail-under-lines 90",
+  "cargo test --doc --workspace --locked",
+]
 
 [tasks.audit]
-description = "Check dependencies, duplication and secrets"
+description = "Check lints, docs, dependencies, duplication and secrets"
 run = [
   "cargo clippy --workspace --all-targets --locked -- -D warnings",
+  "RUSTDOCFLAGS='-D warnings' cargo doc --workspace --no-deps --locked",
   "cargo deny check",
   "cargo shear",
   "jscpd --similarity 0.8 .",
   "gitleaks git --redact --no-banner",
 ]
+
+[tasks.docs]
+description = "Build the API docs and open them in a browser"
+run = "cargo doc --workspace --no-deps --open"
 
 [tasks.github]
 description = "Apply the repository settings and rulesets in .github/settings to GitHub"

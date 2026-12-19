@@ -63,6 +63,12 @@ impl Line<'_> {
         self.text.trim_start().starts_with("//")
     }
 
+    pub(crate) fn is_doc_comment(self) -> bool {
+        let text = self.text.trim_start();
+
+        text.starts_with("//!") || (text.starts_with("///") && !text.starts_with("////"))
+    }
+
     pub(crate) fn is_blank(self) -> bool {
         self.text.trim().is_empty()
     }
@@ -113,6 +119,16 @@ mod tests {
         let prose: Vec<&str> = file.prose().map(|line| line.text).collect();
 
         assert_eq!(prose, ["// note", "    /// doc"]);
+    }
+
+    #[test]
+    fn doc_comments_start_with_three_slashes_or_a_bang() {
+        let docs: Vec<bool> = rust("/// a\n//! b\n// c\n//// d")
+            .lines()
+            .map(Line::is_doc_comment)
+            .collect();
+
+        assert_eq!(docs, [true, true, false, false]);
     }
 
     #[test]

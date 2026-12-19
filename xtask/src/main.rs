@@ -1,3 +1,5 @@
+//! Checks the repo rules that the linters cannot express, and reports every violation.
+
 mod file;
 mod link;
 mod repo;

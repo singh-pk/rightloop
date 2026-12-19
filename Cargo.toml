@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["xtask"]
+members = ["crates/rightloop", "crates/rightloop-core", "xtask"]
 
 [workspace.package]
 edition = "2024"
@@ -15,6 +15,10 @@ unreachable_pub = "deny"
 unused_qualifications = "deny"
 let_underscore_drop = "deny"
 rust_2018_idioms = { level = "deny", priority = -1 }
+missing_docs = "deny"
+
+[workspace.lints.rustdoc]
+broken_intra_doc_links = "deny"
 
 [workspace.lints.clippy]
 all = { level = "deny", priority = -1 }

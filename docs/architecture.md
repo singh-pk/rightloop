@@ -27,7 +27,7 @@ How Rightloop's parts fit together. Terms are defined in [concepts.md](concepts.
 | Module | Does | Records |
 | --- | --- | --- |
 | Core | Types, the journal, and the traits for stores, sources, stages, answerers, checks and verifiers | [0001](decisions/0001-keep-the-flow-in-code-and-models-inside-bounded-steps.md), [0002](decisions/0002-make-the-journal-the-only-source-of-truth.md) |
-| Store | Storage trait, SQLite and Postgres, snapshots and retention | [0002](decisions/0002-make-the-journal-the-only-source-of-truth.md) |
+| Store | SQLite and Postgres stores, snapshots and retention | [0002](decisions/0002-make-the-journal-the-only-source-of-truth.md) |
 | Slots | Typed slots, standard slots, language detection, asking for missing ones | [0005](decisions/0005-track-where-each-preference-came-from-and-keep-stated-ones-first-by-default.md) |
 | Pipeline | The stage trait, and built-in sources, extract, dedupe, filter, score, pool, rerank and decide stages | [0001](decisions/0001-keep-the-flow-in-code-and-models-inside-bounded-steps.md) |
 | Answer | The OpenAI-compatible provider adapter, person, judge, cache, routes, budgets, meter | [0004](decisions/0004-make-answerers-pluggable-and-route-questions-in-config.md) |
