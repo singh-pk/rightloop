@@ -41,11 +41,11 @@ impl fmt::Display for Violation {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::file;
+    use crate::testing::rust;
 
     #[test]
     fn shows_the_line_when_there_is_one() {
-        let file = file::rust("a\nb");
+        let file = rust("a\nb");
         let line = file.lines().nth(1).unwrap();
 
         let shown = Violation::at_line(&file, line, "bad".to_owned()).to_string();
@@ -55,7 +55,7 @@ mod tests {
 
     #[test]
     fn shows_only_the_path_for_a_whole_file() {
-        let shown = Violation::in_file(&file::rust(""), "bad".to_owned()).to_string();
+        let shown = Violation::in_file(&rust(""), "bad".to_owned()).to_string();
 
         assert_eq!(shown, "sample.rs: bad");
     }

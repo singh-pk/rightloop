@@ -22,25 +22,25 @@ pub(super) fn check(file: &File) -> Vec<Violation> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::file;
+    use crate::testing::rust;
 
     #[test]
     fn rejects_a_comment_after_code() {
-        assert_eq!(check(&file::rust("let a = 1;//one")).len(), 1);
+        assert_eq!(check(&rust("let a = 1;//one")).len(), 1);
     }
 
     #[test]
     fn rejects_block_comments() {
-        assert_eq!(check(&file::rust("/* one */\nlet a = 1;")).len(), 1);
+        assert_eq!(check(&rust("/* one */\nlet a = 1;")).len(), 1);
     }
 
     #[test]
     fn accepts_comments_on_their_own_line() {
-        assert_eq!(check(&file::rust("// one\nlet a = 1;")), []);
+        assert_eq!(check(&rust("// one\nlet a = 1;")), []);
     }
 
     #[test]
     fn ignores_slashes_inside_strings() {
-        assert_eq!(check(&file::rust("let a = \"https://x /* y */\";")), []);
+        assert_eq!(check(&rust("let a = \"https://x /* y */\";")), []);
     }
 }

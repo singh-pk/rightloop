@@ -16,33 +16,31 @@ pub(super) fn check(file: &File) -> Vec<Violation> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::file;
+    use crate::testing::markdown;
 
     #[test]
     fn accepts_links_to_existing_files() {
         assert_eq!(
-            check(&file::markdown("[a](README.md) and [b](AGENTS.md#code)")),
+            check(&markdown("[a](README.md) and [b](AGENTS.md#code)")),
             []
         );
     }
 
     #[test]
     fn rejects_links_to_missing_files() {
-        assert_eq!(check(&file::markdown("[a](missing.md)")).len(), 1);
+        assert_eq!(check(&markdown("[a](missing.md)")).len(), 1);
     }
 
     #[test]
     fn resolves_titles_and_absolute_paths() {
         assert_eq!(
-            check(&file::markdown(
-                "[a](README.md \"Read me\") [b](/AGENTS.md)"
-            )),
+            check(&markdown("[a](README.md \"Read me\") [b](/AGENTS.md)")),
             []
         );
     }
 
     #[test]
     fn ignores_web_and_anchor_links() {
-        assert_eq!(check(&file::markdown("[a](https://a.b/x) [b](#top)")), []);
+        assert_eq!(check(&markdown("[a](https://a.b/x) [b](#top)")), []);
     }
 }

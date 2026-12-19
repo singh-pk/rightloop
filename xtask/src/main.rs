@@ -5,6 +5,8 @@ mod link;
 mod repo;
 mod report;
 mod rules;
+#[cfg(test)]
+mod testing;
 mod violation;
 
 use std::io;

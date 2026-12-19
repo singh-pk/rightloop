@@ -6,9 +6,14 @@
 mod event;
 mod journal;
 mod seq;
+mod store;
 mod subject;
 
+#[cfg(test)]
+mod testing;
+
 pub use event::{Event, EventId, RecordedEvent};
-pub use journal::{AppendError, StorageError, Store};
+pub use journal::{AppendError, Journal};
 pub use seq::Seq;
+pub use store::{InsertError, StorageError, Store};
 pub use subject::{SubjectId, SubjectIdError};
