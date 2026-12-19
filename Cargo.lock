@@ -170,6 +170,13 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "985ede7b27e96936c369ba18787c9178af0ef38d130792fc88e936242a7071c4"
 
 [[package]]
+name = "rightloop"
+version = "0.0.0"
+dependencies = [
+ "rightloop-core",
+]
+
+[[package]]
 name = "rightloop-core"
 version = "0.0.0"
 dependencies = [

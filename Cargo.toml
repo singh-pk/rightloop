@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/rightloop-core", "xtask"]
+members = ["crates/rightloop", "crates/rightloop-core", "xtask"]
 
 [workspace.package]
 edition = "2024"
