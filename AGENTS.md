@@ -32,6 +32,8 @@ Judge every decision and design change from the library's side: a behavior is ei
 - Use the terms in [docs/concepts.md](docs/concepts.md) as defined there.
 - Decision records follow [docs/decisions/README.md](docs/decisions/README.md).
 - Docs link only downward, in the layer order `xtask` holds, and a decision record links only to earlier ones.
+- Doc comments are the library's manual. The first line says what an item is or does, and the rest says what its name and signature cannot: when to use it and what to watch for. Add an example where use is not obvious.
+- An error's message says what went wrong, for logs, in lowercase with no full stop so callers can wrap it. Its doc comment says when it happens and what the caller can do.
 
 ## Pure content
 
@@ -45,6 +47,7 @@ That context belongs in commit messages and issues.
 | --- | --- |
 | Formatting | `rustfmt.toml`, `.taplo.toml`, `.rumdl.toml`, `.editorconfig` with `editorconfig-checker` |
 | Lints, panics, function size, complexity, nesting | `Cargo.toml` lints, `clippy.toml` |
+| Docs on every public item, links in docs, examples in docs | `Cargo.toml` lints, `mise.toml` test and audit tasks |
 | File size, comment share and style, history and unfinished-work phrases, links and their direction, decision format | `xtask` |
 | Duplicated code | `.jscpd.json` |
 | Coverage floor | `mise.toml` test task |
@@ -54,4 +57,4 @@ That context belongs in commit messages and issues.
 | Secrets | `gitleaks` |
 | Every rule above, on every pull request | `.github/workflows/ci.yml` |
 | Changes reach `main` only by pull request with CI passing, and release tags never move | `.github/settings`, applied by `mise run github` |
-| Duplicated facts in prose, names, blank lines, one-way dependencies | Review |
+| Duplicated facts in prose, names, blank lines, one-way dependencies, what doc comments and error messages say | Review |
