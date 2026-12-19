@@ -86,22 +86,16 @@ impl Line<'_> {
 }
 
 #[cfg(test)]
-pub(crate) fn rust(text: &str) -> File {
-    File::new(PathBuf::from("sample.rs"), text.to_owned()).unwrap()
-}
-
-#[cfg(test)]
-pub(crate) fn markdown(text: &str) -> File {
-    File::new(PathBuf::from("sample.md"), text.to_owned()).unwrap()
-}
-
-#[cfg(test)]
 mod tests {
     use super::*;
+    use crate::testing::{markdown, rust};
 
     #[test]
     fn kind_comes_from_the_extension() {
-        assert!(File::new(PathBuf::from("a.toml"), String::new()).is_none());
+        assert_eq!(
+            File::new(PathBuf::from("a.toml"), String::new()).map(|file| file.kind),
+            None
+        );
         assert_eq!(rust("").kind, Kind::Rust);
         assert_eq!(markdown("").kind, Kind::Markdown);
     }

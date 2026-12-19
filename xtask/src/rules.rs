@@ -5,6 +5,7 @@ mod comment_style;
 mod decision_format;
 mod downward_links;
 mod file_length;
+mod inline_tests;
 
 use crate::file::{File, Kind};
 use crate::violation::Violation;
@@ -14,7 +15,7 @@ struct Rule {
     check: fn(&File) -> Vec<Violation>,
 }
 
-const RULES: [Rule; 7] = [
+const RULES: [Rule; 8] = [
     Rule {
         kinds: &[Kind::Rust, Kind::Markdown],
         check: banned_phrases::check,
@@ -43,6 +44,10 @@ const RULES: [Rule; 7] = [
         kinds: &[Kind::Rust, Kind::Markdown],
         check: file_length::check,
     },
+    Rule {
+        kinds: &[Kind::Rust],
+        check: inline_tests::check,
+    },
 ];
 
 pub(crate) fn check(files: &[File]) -> Vec<Violation> {
@@ -60,17 +65,17 @@ pub(crate) fn check(files: &[File]) -> Vec<Violation> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::file;
+    use crate::testing::{markdown, rust};
 
     #[test]
     fn runs_every_rule_on_every_file() {
-        let files = [file::rust("let a = 1; // one"), file::rust("fn ok() {}")];
+        let files = [rust("let a = 1; // one"), rust("fn ok() {}")];
 
         assert_eq!(check(&files).len(), 1);
     }
 
     #[test]
     fn runs_a_rule_only_on_its_kinds() {
-        assert_eq!(check(&[file::markdown("text // with slashes")]), []);
+        assert_eq!(check(&[markdown("text // with slashes")]), []);
     }
 }

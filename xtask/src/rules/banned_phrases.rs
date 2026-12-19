@@ -63,25 +63,25 @@ fn is_boundary(neighbour: Option<char>, edge: Option<char>) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::file;
+    use crate::testing::{markdown, rust};
 
     #[test]
     fn finds_phrases_in_rust_comments() {
-        assert_eq!(check(&file::rust("// Previously this was slow")).len(), 1);
+        assert_eq!(check(&rust("// Previously this was slow")).len(), 1);
     }
 
     #[test]
     fn ignores_phrases_in_rust_code() {
-        assert_eq!(check(&file::rust("let note = \"previously\";")), []);
+        assert_eq!(check(&rust("let note = \"previously\";")), []);
     }
 
     #[test]
     fn finds_phrases_in_markdown() {
-        assert_eq!(check(&file::markdown("See ADR-0001.")).len(), 1);
+        assert_eq!(check(&markdown("See ADR-0001.")).len(), 1);
     }
 
     #[test]
     fn matches_whole_words_only() {
-        assert_eq!(check(&file::markdown("A hackathon for todos.")), []);
+        assert_eq!(check(&markdown("A hackathon for todos.")), []);
     }
 }

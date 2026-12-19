@@ -17,7 +17,7 @@ pub(crate) fn write(out: &mut impl Write, violations: &[Violation]) -> io::Resul
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::file;
+    use crate::testing::rust;
 
     fn written(violations: &[Violation]) -> String {
         let mut out = Vec::new();
@@ -33,7 +33,7 @@ mod tests {
 
     #[test]
     fn writes_each_violation_then_the_count() {
-        let violation = Violation::in_file(&file::rust(""), "bad".to_owned());
+        let violation = Violation::in_file(&rust(""), "bad".to_owned());
 
         assert_eq!(
             written(&[violation]),

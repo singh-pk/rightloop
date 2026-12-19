@@ -1,98 +1,259 @@
+use std::collections::HashSet;
+
 use crate::{
     event::{Event, EventId, RecordedEvent},
     seq::Seq,
+    store::{InsertError, StorageError, Store},
     subject::SubjectId,
 };
 
-/// A failure of the storage behind a [`Store`], such as a lost connection or a full disk.
-#[derive(Debug, PartialEq, thiserror::Error)]
-#[error("storage failed: {0}")]
-pub struct StorageError(String);
-
-impl StorageError {
-    /// Wraps the storage's own description of the failure.
-    #[must_use]
-    pub fn new(message: String) -> Self {
-        StorageError(message)
-    }
-}
-
-/// Why [`Store::append`] recorded nothing.
+/// The reason [`Journal::append`] recorded nothing.
 #[derive(Debug, PartialEq, thiserror::Error)]
 pub enum AppendError {
     /// An empty batch has nothing to record, so it points at a bug in the caller.
     #[error("the batch has no events")]
     NoEvents,
-    /// The journal does not end where the caller expected, because another append came first.
+
+    /// Another append came first, so the journal does not end where the caller expected.
     ///
-    /// The caller reads the events after `expected`, and finds its own ids there if an earlier try
-    /// of this append was recorded.
+    /// The caller reads the events after `expected`. If an earlier try of this append was
+    /// recorded, its ids are there.
     #[error("the journal ends at {}, not at the expected {}", actual.value(), expected.value())]
     Conflict {
         /// Where the caller expected the journal to end.
         expected: Seq,
+
         /// Where the journal ends.
         actual: Seq,
     },
-    /// Each event needs its own id from [`EventId::generate`]. Appending the same event value twice
-    /// is the usual cause.
+
+    /// Each event needs its own id from [`EventId::generate`]. The usual cause is appending the
+    /// same event value twice.
     #[error("event {0:?} is already in the journal or the batch")]
     DuplicatedEventId(EventId),
+
     /// A journal holds `u64::MAX` events, so no real journal reaches this.
-    #[error("the journal has no positions left")]
+    #[error("the journal has no seqs left")]
     JournalFull,
-    /// Nothing tells the caller whether the append was recorded. Retrying it is safe: if it was,
-    /// the retry gets a [`Conflict`](AppendError::Conflict) and finds its own ids.
+
+    /// Nothing tells the caller whether the append was recorded. Retrying is safe: if it was
+    /// recorded, the retry gets a [`Conflict`](AppendError::Conflict) and finds its own ids.
     #[error(transparent)]
     Storage(#[from] StorageError),
 }
 
-/// Keeps every subject's journal.
+/// Every subject's journal, saved in a [`Store`].
 ///
-/// A store records each batch whole or not at all, and gives its events the positions after
-/// the journal's end. Callers pass the position they expect the journal to end at, so two
-/// writers to one journal never both succeed.
-///
-/// # Examples
-///
-/// ```
-/// use rightloop_core::{Seq, StorageError, Store, SubjectId};
-///
-/// fn end<S: Store>(store: &S, subject: &SubjectId) -> Result<Seq, StorageError> {
-///     let events = store.read(subject, Seq::zero())?;
-///
-///     Ok(events.last().map_or(Seq::zero(), |recorded| recorded.seq()))
-/// }
-/// ```
-pub trait Store {
-    /// Records `events` at the end of the journal of `subject`, if it ends at `expects`.
-    ///
-    /// # Errors
-    ///
-    /// Returns an error when `events` is empty, the journal does not end at `expects`,
-    /// an event's id is already in the journal, the journal has no positions left,
-    /// or storage fails.
-    fn append(
-        &mut self,
-        subject: SubjectId,
-        expects: Seq,
-        events: Vec<Event>,
-    ) -> Result<Vec<RecordedEvent>, AppendError>;
-
-    /// Returns the events of the journal of `subject` after `after`, in order.
-    ///
-    /// # Errors
-    ///
-    /// Returns an error when storage fails.
-    fn read(&self, subject: &SubjectId, after: Seq) -> Result<Vec<RecordedEvent>, StorageError>;
+/// The journal checks each batch and gives its events their seqs, and the store saves them.
+/// Any store works, including one the app writes for its own database.
+pub struct Journal<S> {
+    store: S,
 }
 
-#[cfg(test)]
-mod memory;
+impl<S: Store> Journal<S> {
+    /// Creates a journal that saves to `store`.
+    #[must_use]
+    pub fn new(store: S) -> Self {
+        Journal { store }
+    }
+
+    /// Appends `events` to the end of the journal of `subject`, and returns them with their seqs.
+    ///
+    /// The events get the seqs after `expects`. They are recorded all together or not at all.
+    ///
+    /// # Errors
+    ///
+    /// - [`AppendError::NoEvents`] if `events` is empty.
+    /// - [`AppendError::Conflict`] if the journal does not end at `expects`.
+    /// - [`AppendError::DuplicatedEventId`] if an id is twice in `events`, or already in the
+    ///   journal.
+    /// - [`AppendError::JournalFull`] if the journal has no seqs left.
+    /// - [`AppendError::Storage`] if the store fails.
+    pub fn append(
+        &self,
+        subject: &SubjectId,
+        expects: Seq,
+        events: Vec<Event>,
+    ) -> Result<Vec<RecordedEvent>, AppendError> {
+        check_batch(&events)?;
+        let rows = rows_after(expects, subject, events)?;
+
+        self.store
+            .insert(subject, &rows)
+            .map_err(|error| to_append_error(error, expects))?;
+
+        Ok(rows)
+    }
+
+    /// Returns the events of the journal of `subject` after `after`, in seq order.
+    ///
+    /// # Errors
+    ///
+    /// - [`StorageError`] if the store fails.
+    pub fn read(
+        &self,
+        subject: &SubjectId,
+        after: Seq,
+    ) -> Result<Vec<RecordedEvent>, StorageError> {
+        self.store.read(subject, after)
+    }
+}
+
+fn check_batch(events: &[Event]) -> Result<(), AppendError> {
+    if events.is_empty() {
+        return Err(AppendError::NoEvents);
+    }
+
+    let mut seen = HashSet::new();
+    match events.iter().find(|event| !seen.insert(event.id)) {
+        Some(event) => Err(AppendError::DuplicatedEventId(event.id)),
+        None => Ok(()),
+    }
+}
+
+fn rows_after(
+    expects: Seq,
+    subject: &SubjectId,
+    events: Vec<Event>,
+) -> Result<Vec<RecordedEvent>, AppendError> {
+    let mut seq = expects;
+
+    events
+        .into_iter()
+        .map(|event| {
+            seq = seq.next().ok_or(AppendError::JournalFull)?;
+            Ok(RecordedEvent::new(subject.clone(), seq, event))
+        })
+        .collect()
+}
+
+fn to_append_error(error: InsertError, expected: Seq) -> AppendError {
+    match error {
+        InsertError::Conflict { actual } => AppendError::Conflict { expected, actual },
+        InsertError::DuplicatedEventId(id) => AppendError::DuplicatedEventId(id),
+        InsertError::Storage(error) => AppendError::Storage(error),
+    }
+}
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::store::memory::MemoryStore;
+    use crate::testing::{event, seq, subject};
+
+    fn journal() -> Journal<MemoryStore> {
+        Journal::new(MemoryStore::default())
+    }
+
+    fn append_one(
+        journal: &Journal<MemoryStore>,
+        expects: Seq,
+    ) -> Result<Vec<RecordedEvent>, AppendError> {
+        journal.append(&subject(), expects, vec![event()])
+    }
+
+    fn everything_in(journal: &Journal<MemoryStore>) -> Vec<RecordedEvent> {
+        journal.read(&subject(), Seq::zero()).unwrap()
+    }
+
+    #[test]
+    fn read_returns_nothing_for_an_unknown_subject() {
+        let result = everything_in(&journal());
+
+        assert_eq!(result, Vec::new());
+    }
+
+    #[test]
+    fn first_event_gets_seq_one() {
+        let recorded = append_one(&journal(), Seq::zero()).unwrap();
+
+        assert_eq!(recorded[0].seq(), seq(1));
+    }
+
+    #[test]
+    fn read_returns_what_was_appended() {
+        let journal = journal();
+        let recorded = journal
+            .append(&subject(), Seq::zero(), vec![event(), event()])
+            .unwrap();
+
+        let result = everything_in(&journal);
+
+        assert_eq!(result, recorded);
+    }
+
+    #[test]
+    fn read_returns_only_events_after_the_given_seq() {
+        let journal = journal();
+        append_one(&journal, Seq::zero()).unwrap();
+        let second = append_one(&journal, seq(1)).unwrap();
+
+        let result = journal.read(&subject(), seq(1)).unwrap();
+
+        assert_eq!(result, second);
+    }
+
+    #[test]
+    fn rejects_no_events() {
+        let result = journal().append(&subject(), Seq::zero(), vec![]);
+
+        assert_eq!(result, Err(AppendError::NoEvents));
+    }
+
+    #[test]
+    fn rejects_an_id_twice_in_the_batch() {
+        let journal = journal();
+        let twice = event();
+        let id = twice.id;
+
+        let result = journal.append(&subject(), Seq::zero(), vec![event(), twice.clone(), twice]);
+
+        assert_eq!(result, Err(AppendError::DuplicatedEventId(id)));
+        assert_eq!(everything_in(&journal), Vec::new());
+    }
+
+    #[test]
+    fn rejects_an_id_already_in_the_journal() {
+        let journal = journal();
+        let event = event();
+        let id = event.id;
+        journal
+            .append(&subject(), Seq::zero(), vec![event.clone()])
+            .unwrap();
+
+        let result = journal.append(&subject(), seq(1), vec![event]);
+
+        assert_eq!(result, Err(AppendError::DuplicatedEventId(id)));
+    }
+
+    #[test]
+    fn rejects_a_stale_expects() {
+        let journal = journal();
+        append_one(&journal, Seq::zero()).unwrap();
+
+        let result = append_one(&journal, Seq::zero());
+
+        assert_eq!(
+            result,
+            Err(AppendError::Conflict {
+                expected: Seq::zero(),
+                actual: seq(1)
+            })
+        );
+    }
+
+    #[test]
+    fn rejects_an_expects_past_the_end() {
+        let result = append_one(&journal(), seq(5));
+
+        assert_eq!(
+            result,
+            Err(AppendError::Conflict {
+                expected: seq(5),
+                actual: Seq::zero()
+            })
+        );
+    }
 
     #[test]
     fn a_storage_error_keeps_the_storage_message() {
@@ -102,10 +263,11 @@ mod tests {
     }
 
     #[test]
-    fn a_conflict_names_both_positions() {
-        let expected = Seq::zero();
-        let actual = Seq::zero().next().unwrap();
-        let error = AppendError::Conflict { expected, actual };
+    fn a_conflict_names_both_seqs() {
+        let error = AppendError::Conflict {
+            expected: Seq::zero(),
+            actual: seq(1),
+        };
 
         assert_eq!(
             error.to_string(),

@@ -61,6 +61,6 @@ mod tests {
             .iter()
             .find(|file| file.path.ends_with("xtask/src/repo.rs"));
 
-        assert!(own.is_some_and(|file| file.text.contains("fn files")));
+        assert_eq!(own.map(|file| file.text.contains("fn files")), Some(true));
     }
 }

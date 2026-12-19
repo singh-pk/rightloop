@@ -24,21 +24,15 @@ pub(super) fn check(file: &File) -> Vec<Violation> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::file;
+    use crate::testing::{markdown, rust};
 
     #[test]
     fn accepts_a_file_at_the_limit() {
-        assert_eq!(
-            check(&file::markdown(&"line\n".repeat(MAX_MARKDOWN_LINES))),
-            []
-        );
+        assert_eq!(check(&markdown(&"line\n".repeat(MAX_MARKDOWN_LINES))), []);
     }
 
     #[test]
     fn rejects_a_file_over_the_limit() {
-        assert_eq!(
-            check(&file::rust(&"line\n".repeat(MAX_RUST_LINES + 1))).len(),
-            1
-        );
+        assert_eq!(check(&rust(&"line\n".repeat(MAX_RUST_LINES + 1))).len(), 1);
     }
 }

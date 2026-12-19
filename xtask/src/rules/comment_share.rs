@@ -24,26 +24,20 @@ pub(super) fn check(file: &File) -> Vec<Violation> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::file;
+    use crate::testing::rust;
 
     #[test]
     fn allows_a_few_comments_in_a_small_file() {
-        assert_eq!(check(&file::rust("// a\n// b\n// c\nfn f() {}")), []);
+        assert_eq!(check(&rust("// a\n// b\n// c\nfn f() {}")), []);
     }
 
     #[test]
     fn leaves_doc_comments_out_of_the_count() {
-        assert_eq!(
-            check(&file::rust("/// a\n/// b\n//! c\n// d\nfn f() {}")),
-            []
-        );
+        assert_eq!(check(&rust("/// a\n/// b\n//! c\n// d\nfn f() {}")), []);
     }
 
     #[test]
     fn rejects_a_comment_heavy_file() {
-        assert_eq!(
-            check(&file::rust("// a\n// b\n// c\n// d\nfn f() {}")).len(),
-            1
-        );
+        assert_eq!(check(&rust("// a\n// b\n// c\n// d\nfn f() {}")).len(), 1);
     }
 }

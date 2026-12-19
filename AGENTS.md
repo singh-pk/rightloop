@@ -24,6 +24,15 @@ Judge every decision and design change from the library's side: a behavior is ei
 - Comments explain why, never what. Most code needs none.
 - Handle every error. Library code never panics.
 
+## Tests
+
+- Unit tests go in a `#[cfg(test)] mod tests` at the end of the file they test. Tests of only the public API go in the crate's `tests` folder.
+- A test's name is a sentence about one behavior, such as `rejects_an_empty_id` or `read_returns_what_was_appended`.
+- A blank line separates a test's setup, its action and its asserts.
+- Asserts compare exact values with `assert_eq!`, so a failure shows both sides.
+- Test data shared by several modules lives in the crate's `testing` module, and test modules do not redefine it.
+- Tests may `unwrap`: a panic is how a test fails.
+
 ## Docs
 
 - Each fact lives in exactly one place. Link to it instead of repeating it.
@@ -32,7 +41,9 @@ Judge every decision and design change from the library's side: a behavior is ei
 - Use the terms in [docs/concepts.md](docs/concepts.md) as defined there.
 - Decision records follow [docs/decisions/README.md](docs/decisions/README.md).
 - Docs link only downward, in the layer order `xtask` holds, and a decision record links only to earlier ones.
-- Doc comments are the library's manual. The first line says what an item is or does, and the rest says what its name and signature cannot: when to use it and what to watch for. Add an example where use is not obvious.
+- Doc comments are the library's manual. The first line is one sentence on what the item is or does, such as "Returns…" or "Creates…". After a blank line, short paragraphs say what the name and signature cannot: when to use it and what to watch for.
+- `# Errors` lists each error as a bullet that says when it happens. `# Examples` shows use that is not obvious.
+- A blank line separates documented enum variants and struct fields.
 - An error's message says what went wrong, for logs, in lowercase with no full stop so callers can wrap it. Its doc comment says when it happens and what the caller can do.
 
 ## Pure content
@@ -46,9 +57,9 @@ That context belongs in commit messages and issues.
 | Rule | Enforced by |
 | --- | --- |
 | Formatting | `rustfmt.toml`, `.taplo.toml`, `.rumdl.toml`, `.editorconfig` with `editorconfig-checker` |
-| Lints, panics, function size, complexity, nesting | `Cargo.toml` lints, `clippy.toml` |
+| Lints, panics, function size, complexity, nesting, test code only in test modules | `Cargo.toml` lints, `clippy.toml` |
 | Docs on every public item, links in docs, examples in docs | `Cargo.toml` lints, `mise.toml` test and audit tasks |
-| File size, comment share and style, history and unfinished-work phrases, links and their direction, decision format | `xtask` |
+| File size, comment share and style, history and unfinished-work phrases, links and their direction, decision format, tests in the file they test | `xtask` |
 | Duplicated code | `.jscpd.json` |
 | Coverage floor | `mise.toml` test task |
 | Dependency licenses, advisories, sources | `deny.toml` |
@@ -57,4 +68,4 @@ That context belongs in commit messages and issues.
 | Secrets | `gitleaks` |
 | Every rule above, on every pull request | `.github/workflows/ci.yml` |
 | Changes reach `main` only by pull request with CI passing, and release tags never move | `.github/settings`, applied by `mise run github` |
-| Duplicated facts in prose, names, blank lines, one-way dependencies, what doc comments and error messages say | Review |
+| Duplicated facts in prose, names, blank lines, one-way dependencies, what doc comments and error messages say, test names and layout | Review |
