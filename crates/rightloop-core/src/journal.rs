@@ -138,8 +138,7 @@ fn to_append_error(error: InsertError, expected: Seq) -> AppendError {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::store::memory::MemoryStore;
-    use crate::testing::{event, seq, subject};
+    use crate::testing::{MemoryStore, event, seq, subject};
 
     fn journal() -> Journal<MemoryStore> {
         Journal::new(MemoryStore::default())

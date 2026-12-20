@@ -79,6 +79,3 @@ pub trait Store {
     /// - [`StorageError`] if the storage fails.
     fn read(&self, subject: &SubjectId, after: Seq) -> Result<Vec<RecordedEvent>, StorageError>;
 }
-
-#[cfg(test)]
-pub(crate) mod memory;
