@@ -1,8 +1,7 @@
 use jiff::ZonedDateTime;
 use uuid::Uuid;
 
-use crate::seq::Seq;
-use crate::subject::SubjectId;
+use crate::{Seq, SubjectId};
 
 /// Identifies one event across every journal.
 #[derive(Debug, PartialEq, Clone, Copy, Eq, Hash)]

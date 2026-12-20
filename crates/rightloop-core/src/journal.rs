@@ -1,11 +1,6 @@
 use std::collections::HashSet;
 
-use crate::{
-    event::{Event, EventId, RecordedEvent},
-    seq::Seq,
-    store::{InsertError, StorageError, Store},
-    subject::SubjectId,
-};
+use crate::{Event, EventId, InsertError, RecordedEvent, Seq, StorageError, Store, SubjectId};
 
 /// The reason [`Journal::append`] recorded nothing.
 #[derive(Debug, PartialEq, thiserror::Error)]
@@ -138,8 +133,7 @@ fn to_append_error(error: InsertError, expected: Seq) -> AppendError {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::store::memory::MemoryStore;
-    use crate::testing::{event, seq, subject};
+    use crate::testing::{MemoryStore, event, seq, subject};
 
     fn journal() -> Journal<MemoryStore> {
         Journal::new(MemoryStore::default())

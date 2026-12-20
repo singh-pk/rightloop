@@ -1,8 +1,4 @@
-use crate::{
-    event::{EventId, RecordedEvent},
-    seq::Seq,
-    subject::SubjectId,
-};
+use crate::{EventId, RecordedEvent, Seq, SubjectId};
 
 /// A failure of the storage behind a [`Store`], such as a lost connection or a full disk.
 #[derive(Debug, PartialEq, thiserror::Error)]
@@ -79,6 +75,3 @@ pub trait Store {
     /// - [`StorageError`] if the storage fails.
     fn read(&self, subject: &SubjectId, after: Seq) -> Result<Vec<RecordedEvent>, StorageError>;
 }
-
-#[cfg(test)]
-pub(crate) mod memory;
