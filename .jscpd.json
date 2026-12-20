@@ -1,7 +1,6 @@
 {
   "format": ["rust", "markdown", "toml"],
   "ignore": ["**/target/**", "mise.lock", "Cargo.lock"],
-  "ignorePattern": ["use [^;]*;"],
   "minTokens": 40,
   "threshold": 0,
   "exitCode": 1,

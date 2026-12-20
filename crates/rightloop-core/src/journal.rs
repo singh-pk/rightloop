@@ -1,11 +1,6 @@
 use std::collections::HashSet;
 
-use crate::{
-    event::{Event, EventId, RecordedEvent},
-    seq::Seq,
-    store::{InsertError, StorageError, Store},
-    subject::SubjectId,
-};
+use crate::{Event, EventId, InsertError, RecordedEvent, Seq, StorageError, Store, SubjectId};
 
 /// The reason [`Journal::append`] recorded nothing.
 #[derive(Debug, PartialEq, thiserror::Error)]

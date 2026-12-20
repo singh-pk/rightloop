@@ -19,6 +19,7 @@ Judge every decision and design change from the library's side: a behavior is ei
 - Write the simplest version that works. Add nothing for a future that has not arrived.
 - Names say exactly what a module, type or function does. A name that needs a comment is the wrong name.
 - One responsibility per module and per function. Dependencies point one way.
+- Inside a crate, import public items from the crate root and crate-private items from their own module, so moving an item between files changes no imports.
 - No duplication. Extract shared logic once and reuse it.
 - Separate logical steps inside a function with a blank line.
 - Comments explain why, never what. Most code needs none.
@@ -68,4 +69,4 @@ That context belongs in commit messages and issues.
 | Secrets | `gitleaks` |
 | Every rule above, on every pull request | `.github/workflows/ci.yml` |
 | Changes reach `main` only by pull request with CI passing, and release tags never move | `.github/settings`, applied by `mise run github` |
-| Duplicated facts in prose, names, blank lines, one-way dependencies, what doc comments and error messages say, test names and layout | Review |
+| Duplicated facts in prose, names, blank lines, one-way dependencies, what doc comments and error messages say, test names and layout, imports | Review |

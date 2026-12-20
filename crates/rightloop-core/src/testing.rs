@@ -1,12 +1,7 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::{Mutex, MutexGuard};
 
-use crate::{
-    event::{Event, EventId, RecordedEvent},
-    seq::Seq,
-    store::{InsertError, StorageError, Store},
-    subject::SubjectId,
-};
+use crate::{Event, EventId, InsertError, RecordedEvent, Seq, StorageError, Store, SubjectId};
 
 pub(crate) fn subject() -> SubjectId {
     SubjectId::new(String::from("conversation-17")).unwrap()
