@@ -47,13 +47,17 @@ pub enum InsertError {
 /// - It saves every row of an insert or none.
 /// - It reads rows in seq order.
 ///
+/// Its futures are `Send`, so an app can run a journal in a task that moves between threads. An
+/// implementation that holds a `std::sync::MutexGuard` across an `.await` does not compile,
+/// because the guard is not `Send`.
+///
 /// # Examples
 ///
 /// ```
 /// use rightloop_core::{Seq, StorageError, Store, SubjectId};
 ///
-/// fn end<S: Store>(store: &S, subject: &SubjectId) -> Result<Seq, StorageError> {
-///     let events = store.read(subject, Seq::zero())?;
+/// async fn end<S: Store>(store: &S, subject: &SubjectId) -> Result<Seq, StorageError> {
+///     let events = store.read(subject, Seq::zero()).await?;
 ///
 ///     Ok(events.last().map_or(Seq::zero(), |recorded| recorded.seq()))
 /// }
@@ -66,12 +70,20 @@ pub trait Store {
     /// - [`InsertError::Conflict`] if the first row's seq does not follow the journal's end.
     /// - [`InsertError::DuplicatedEventId`] if a row's id is already in the journal.
     /// - [`InsertError::Storage`] if the storage fails.
-    fn insert(&self, subject: &SubjectId, rows: &[RecordedEvent]) -> Result<(), InsertError>;
+    fn insert(
+        &self,
+        subject: &SubjectId,
+        rows: &[RecordedEvent],
+    ) -> impl Future<Output = Result<(), InsertError>> + Send;
 
     /// Returns the events of the journal of `subject` after `after`, in seq order.
     ///
     /// # Errors
     ///
     /// - [`StorageError`] if the storage fails.
-    fn read(&self, subject: &SubjectId, after: Seq) -> Result<Vec<RecordedEvent>, StorageError>;
+    fn read(
+        &self,
+        subject: &SubjectId,
+        after: Seq,
+    ) -> impl Future<Output = Result<Vec<RecordedEvent>, StorageError>> + Send;
 }

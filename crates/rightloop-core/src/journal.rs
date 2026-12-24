@@ -64,7 +64,7 @@ impl<S: Store> Journal<S> {
     ///   journal.
     /// - [`AppendError::JournalFull`] if the journal has no seqs left.
     /// - [`AppendError::Storage`] if the store fails.
-    pub fn append(
+    pub async fn append(
         &self,
         subject: &SubjectId,
         expects: Seq,
@@ -75,6 +75,7 @@ impl<S: Store> Journal<S> {
 
         self.store
             .insert(subject, &rows)
+            .await
             .map_err(|error| to_append_error(error, expects))?;
 
         Ok(rows)
@@ -85,12 +86,12 @@ impl<S: Store> Journal<S> {
     /// # Errors
     ///
     /// - [`StorageError`] if the store fails.
-    pub fn read(
+    pub async fn read(
         &self,
         subject: &SubjectId,
         after: Seq,
     ) -> Result<Vec<RecordedEvent>, StorageError> {
-        self.store.read(subject, after)
+        self.store.read(subject, after).await
     }
 }
 
@@ -139,93 +140,97 @@ mod tests {
         Journal::new(MemoryStore::default())
     }
 
-    fn append_one(
+    async fn append_one(
         journal: &Journal<MemoryStore>,
         expects: Seq,
     ) -> Result<Vec<RecordedEvent>, AppendError> {
-        journal.append(&subject(), expects, vec![event()])
+        journal.append(&subject(), expects, vec![event()]).await
     }
 
-    fn everything_in(journal: &Journal<MemoryStore>) -> Vec<RecordedEvent> {
-        journal.read(&subject(), Seq::zero()).unwrap()
+    async fn everything_in(journal: &Journal<MemoryStore>) -> Vec<RecordedEvent> {
+        journal.read(&subject(), Seq::zero()).await.unwrap()
     }
 
-    #[test]
-    fn read_returns_nothing_for_an_unknown_subject() {
-        let result = everything_in(&journal());
+    #[tokio::test]
+    async fn read_returns_nothing_for_an_unknown_subject() {
+        let result = everything_in(&journal()).await;
 
         assert_eq!(result, Vec::new());
     }
 
-    #[test]
-    fn first_event_gets_seq_one() {
-        let recorded = append_one(&journal(), Seq::zero()).unwrap();
+    #[tokio::test]
+    async fn first_event_gets_seq_one() {
+        let recorded = append_one(&journal(), Seq::zero()).await.unwrap();
 
         assert_eq!(recorded[0].seq(), seq(1));
     }
 
-    #[test]
-    fn read_returns_what_was_appended() {
+    #[tokio::test]
+    async fn read_returns_what_was_appended() {
         let journal = journal();
         let recorded = journal
             .append(&subject(), Seq::zero(), vec![event(), event()])
+            .await
             .unwrap();
 
-        let result = everything_in(&journal);
+        let result = everything_in(&journal).await;
 
         assert_eq!(result, recorded);
     }
 
-    #[test]
-    fn read_returns_only_events_after_the_given_seq() {
+    #[tokio::test]
+    async fn read_returns_only_events_after_the_given_seq() {
         let journal = journal();
-        append_one(&journal, Seq::zero()).unwrap();
-        let second = append_one(&journal, seq(1)).unwrap();
+        append_one(&journal, Seq::zero()).await.unwrap();
+        let second = append_one(&journal, seq(1)).await.unwrap();
 
-        let result = journal.read(&subject(), seq(1)).unwrap();
+        let result = journal.read(&subject(), seq(1)).await.unwrap();
 
         assert_eq!(result, second);
     }
 
-    #[test]
-    fn rejects_no_events() {
-        let result = journal().append(&subject(), Seq::zero(), vec![]);
+    #[tokio::test]
+    async fn rejects_no_events() {
+        let result = journal().append(&subject(), Seq::zero(), vec![]).await;
 
         assert_eq!(result, Err(AppendError::NoEvents));
     }
 
-    #[test]
-    fn rejects_an_id_twice_in_the_batch() {
+    #[tokio::test]
+    async fn rejects_an_id_twice_in_the_batch() {
         let journal = journal();
         let twice = event();
         let id = twice.id;
 
-        let result = journal.append(&subject(), Seq::zero(), vec![event(), twice.clone(), twice]);
+        let result = journal
+            .append(&subject(), Seq::zero(), vec![event(), twice.clone(), twice])
+            .await;
 
         assert_eq!(result, Err(AppendError::DuplicatedEventId(id)));
-        assert_eq!(everything_in(&journal), Vec::new());
+        assert_eq!(everything_in(&journal).await, Vec::new());
     }
 
-    #[test]
-    fn rejects_an_id_already_in_the_journal() {
+    #[tokio::test]
+    async fn rejects_an_id_already_in_the_journal() {
         let journal = journal();
         let event = event();
         let id = event.id;
         journal
             .append(&subject(), Seq::zero(), vec![event.clone()])
+            .await
             .unwrap();
 
-        let result = journal.append(&subject(), seq(1), vec![event]);
+        let result = journal.append(&subject(), seq(1), vec![event]).await;
 
         assert_eq!(result, Err(AppendError::DuplicatedEventId(id)));
     }
 
-    #[test]
-    fn rejects_a_stale_expects() {
+    #[tokio::test]
+    async fn rejects_a_stale_expects() {
         let journal = journal();
-        append_one(&journal, Seq::zero()).unwrap();
+        append_one(&journal, Seq::zero()).await.unwrap();
 
-        let result = append_one(&journal, Seq::zero());
+        let result = append_one(&journal, Seq::zero()).await;
 
         assert_eq!(
             result,
@@ -236,9 +241,9 @@ mod tests {
         );
     }
 
-    #[test]
-    fn rejects_an_expects_past_the_end() {
-        let result = append_one(&journal(), seq(5));
+    #[tokio::test]
+    async fn rejects_an_expects_past_the_end() {
+        let result = append_one(&journal(), seq(5)).await;
 
         assert_eq!(
             result,

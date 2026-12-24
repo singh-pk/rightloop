@@ -37,8 +37,12 @@ impl MemoryStore {
     }
 }
 
+#[expect(
+    clippy::unused_async_trait_impl,
+    reason = "memory has nothing to wait for, and the methods keep the shape of a real store's"
+)]
 impl Store for MemoryStore {
-    fn insert(&self, subject: &SubjectId, rows: &[RecordedEvent]) -> Result<(), InsertError> {
+    async fn insert(&self, subject: &SubjectId, rows: &[RecordedEvent]) -> Result<(), InsertError> {
         let mut journals = self.lock()?;
         let journal = journals.entry(subject.clone()).or_default();
 
@@ -55,7 +59,11 @@ impl Store for MemoryStore {
         Ok(())
     }
 
-    fn read(&self, subject: &SubjectId, after: Seq) -> Result<Vec<RecordedEvent>, StorageError> {
+    async fn read(
+        &self,
+        subject: &SubjectId,
+        after: Seq,
+    ) -> Result<Vec<RecordedEvent>, StorageError> {
         let journals = self.lock()?;
 
         Ok(match journals.get(subject) {
@@ -85,21 +93,21 @@ mod tests {
         RecordedEvent::new(subject(), seq(value), event())
     }
 
-    #[test]
-    fn saves_rows_that_follow_the_end() {
+    #[tokio::test]
+    async fn saves_rows_that_follow_the_end() {
         let store = MemoryStore::default();
         let rows = vec![row(1), row(2)];
 
-        store.insert(&subject(), &rows).unwrap();
+        store.insert(&subject(), &rows).await.unwrap();
 
-        assert_eq!(store.read(&subject(), Seq::zero()).unwrap(), rows);
+        assert_eq!(store.read(&subject(), Seq::zero()).await.unwrap(), rows);
     }
 
-    #[test]
-    fn rejects_rows_that_leave_a_gap() {
+    #[tokio::test]
+    async fn rejects_rows_that_leave_a_gap() {
         let store = MemoryStore::default();
 
-        let result = store.insert(&subject(), &[row(2)]);
+        let result = store.insert(&subject(), &[row(2)]).await;
 
         assert_eq!(
             result,
@@ -109,26 +117,27 @@ mod tests {
         );
     }
 
-    #[test]
-    fn rejects_rows_behind_the_end() {
+    #[tokio::test]
+    async fn rejects_rows_behind_the_end() {
         let store = MemoryStore::default();
-        store.insert(&subject(), &[row(1)]).unwrap();
+        store.insert(&subject(), &[row(1)]).await.unwrap();
 
-        let result = store.insert(&subject(), &[row(1)]);
+        let result = store.insert(&subject(), &[row(1)]).await;
 
         assert_eq!(result, Err(InsertError::Conflict { actual: seq(1) }));
     }
 
-    #[test]
-    fn rejects_an_id_already_saved() {
+    #[tokio::test]
+    async fn rejects_an_id_already_saved() {
         let store = MemoryStore::default();
         let first = row(1);
         let again = RecordedEvent::new(subject(), seq(2), first.event().clone());
         store
             .insert(&subject(), std::slice::from_ref(&first))
+            .await
             .unwrap();
 
-        let result = store.insert(&subject(), &[again]);
+        let result = store.insert(&subject(), &[again]).await;
 
         assert_eq!(
             result,
